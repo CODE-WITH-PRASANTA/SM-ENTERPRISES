@@ -1,0 +1,293 @@
+/* =========================================
+   SM ENTERPRISES — LUXURY TOPBAR
+   Navy / Gold / Ivory
+========================================= */
+
+.luxt {
+  --t-ink: #08162b;
+  --t-ink-deep: #050e1d;
+  --t-gold: #b8913f;
+  --t-gold-light: #e2c47e;
+  --t-ivory: #fbf8f2;
+  --t-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --t-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  z-index: 1;
+  width: 100%;
+
+  /* smooth collapse: 1fr -> 0fr */
+  display: grid;
+  grid-template-rows: 1fr;
+  visibility: visible;
+
+  background: linear-gradient(100deg, var(--t-ink-deep), var(--t-ink) 50%, #10233f);
+  color: #fff;
+  font-family: var(--t-sans);
+
+  transition: grid-template-rows 0.5s var(--t-ease), opacity 0.35s ease,
+    visibility 0s linear 0s;
+}
+
+.luxt *,
+.luxt *::before,
+.luxt *::after {
+  box-sizing: border-box;
+}
+
+/* thin gold line at the bottom */
+.luxt::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(226, 196, 126, 0.75) 25%,
+    rgba(226, 196, 126, 0.75) 75%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.luxt.luxt--hidden {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: grid-template-rows 0.5s var(--t-ease), opacity 0.3s ease,
+    visibility 0s linear 0.5s;
+}
+
+.luxt__clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- the whole bar is one link ---------- */
+
+.luxt__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 50px;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* ---------- marquee ---------- */
+
+.luxt__marquee {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+
+  /* soft faded edges */
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 7%,
+    #000 93%,
+    transparent
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.luxt__track {
+  display: flex;
+  width: max-content;
+  /* left -> right, slow and endless */
+  animation: luxtRun 55s linear infinite;
+  will-change: transform;
+}
+
+.luxt__link:hover .luxt__track,
+.luxt__link:focus-visible .luxt__track {
+  animation-play-state: paused;
+}
+
+@keyframes luxtRun {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.luxt-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.luxt-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px;
+  white-space: nowrap;
+}
+
+.luxt-item__icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--t-gold-light);
+  background: rgba(226, 196, 126, 0.12);
+  border: 1px solid rgba(226, 196, 126, 0.28);
+  border-radius: 50%;
+  transition: transform 0.4s var(--t-ease), background 0.3s ease, color 0.3s ease;
+}
+
+.luxt__link:hover .luxt-item__icon {
+  background: var(--t-gold);
+  border-color: var(--t-gold);
+  color: var(--t-ink);
+}
+
+.luxt-item__text {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+  transition: color 0.3s ease;
+}
+
+.luxt-item__text strong {
+  margin-left: 3px;
+  color: var(--t-gold-light);
+  font-weight: 700;
+}
+
+.luxt__link:hover .luxt-item__text {
+  color: #fff;
+}
+
+/* gold diamond separator */
+.luxt-diamond {
+  width: 7px;
+  height: 7px;
+  margin: 0 30px 0 22px;
+  flex-shrink: 0;
+  background: var(--t-gold);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(226, 196, 126, 0.55);
+}
+
+/* ---------- right button ---------- */
+
+.luxt__btn {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  height: 36px;
+  margin: 0 clamp(16px, 2.5vw, 36px) 0 10px;
+  padding: 0 18px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--t-ink);
+  background: linear-gradient(120deg, var(--t-gold), var(--t-gold-light));
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+
+  box-shadow: 0 6px 16px rgba(184, 145, 63, 0.28);
+  transition: transform 0.35s var(--t-ease), box-shadow 0.35s ease,
+    background 0.3s ease, color 0.3s ease;
+}
+
+.luxt__btn svg {
+  transition: transform 0.4s var(--t-ease);
+}
+
+.luxt__link:hover .luxt__btn {
+  transform: translateY(-2px);
+  background: var(--t-ivory);
+  box-shadow: 0 10px 22px rgba(226, 196, 126, 0.35);
+}
+
+.luxt__link:hover .luxt__btn svg {
+  transform: translate(3px, -3px);
+}
+
+/* ---------- focus ---------- */
+
+.luxt__link:focus-visible {
+  outline: 2px solid var(--t-gold-light);
+  outline-offset: -4px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1024px) {
+  .luxt-item__text {
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .luxt__link {
+    height: 46px;
+  }
+
+  /* hide the button so the text gets full width */
+  .luxt__btn {
+    display: none;
+  }
+
+  .luxt__marquee {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+
+  .luxt__track {
+    animation-duration: 48s;
+  }
+
+  .luxt-item__icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .luxt-item__text {
+    font-size: 14px;
+  }
+
+  .luxt-diamond {
+    margin: 0 22px 0 16px;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .luxt__track {
+    animation: none;
+    transform: translateX(0);
+  }
+
+  .luxt,
+  .luxt * {
+    transition-duration: 0.01ms !important;
+  }
+}

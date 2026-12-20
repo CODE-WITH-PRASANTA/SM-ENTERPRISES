@@ -1,0 +1,565 @@
+/* =========================================
+   SETTINGS PAGE (self-contained, st- prefix)
+   Uses only the --sxa-* tokens from MainLayout.css
+========================================= */
+
+.st-wrap {
+  max-width: 900px;
+}
+
+/* ---------- tabs ---------- */
+
+.st-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 6px;
+
+  overflow-x: auto;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.85);
+  scrollbar-width: none;
+}
+
+.st-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.st-tab {
+  height: 42px;
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 0 18px;
+
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #1c2f4d;
+
+  font-family: var(--sxa-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.st-tab:hover {
+  background: rgba(14, 165, 233, 0.12);
+  color: var(--sxa-navy);
+}
+
+.st-tab.is-active {
+  background: var(--sxa-navy-grad);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(10, 42, 94, 0.28);
+}
+
+.st-tab:focus-visible {
+  outline: 2px solid var(--sxa-sky);
+  outline-offset: 2px;
+}
+
+/* ---------- card ---------- */
+
+.st-card {
+  padding: 26px;
+
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: 22px;
+  background: linear-gradient(160deg, #ffffff, rgba(232, 243, 253, 0.9));
+  box-shadow:
+    0 18px 44px rgba(10, 42, 94, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  animation: stFade 0.4s var(--sxa-ease) both;
+}
+
+.st-head {
+  margin-bottom: 22px;
+}
+
+.st-head h3 {
+  margin: 0 0 4px;
+  color: var(--sxa-navy);
+  font-family: var(--sxa-font-display);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.st-head p {
+  margin: 0;
+  color: var(--sxa-muted);
+  font-size: 13px;
+}
+
+.st-sub {
+  margin: 0 0 12px;
+  color: var(--sxa-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.st-sub:not(:first-of-type) {
+  margin-top: 26px;
+}
+
+/* ---------- form ---------- */
+
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.st-full {
+  grid-column: 1 / -1;
+}
+
+.st-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--sxa-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.st-input,
+.st-select,
+.st-textarea {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+
+  border: 1px solid rgba(11, 79, 168, 0.25);
+  border-radius: 13px;
+  background: #fff;
+  color: var(--sxa-ink);
+
+  font-family: var(--sxa-font-ui);
+  font-size: 13.5px;
+  font-weight: 500;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.st-textarea {
+  height: auto;
+  min-height: 110px;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.st-input::placeholder,
+.st-textarea::placeholder {
+  color: #7a8fa8;
+}
+
+.st-input:focus,
+.st-select:focus,
+.st-textarea:focus {
+  outline: 0;
+  border-color: var(--sxa-sky);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2);
+}
+
+.st-input:disabled {
+  background: #eef4fb;
+  color: var(--sxa-muted);
+  cursor: not-allowed;
+}
+
+/* password eye */
+
+.st-pass {
+  position: relative;
+}
+
+.st-pass .st-input {
+  padding-right: 48px;
+}
+
+.st-pass-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+
+  width: 34px;
+  height: 34px;
+
+  display: grid;
+  place-items: center;
+
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sxa-blue);
+  cursor: pointer;
+  transform: translateY(-50%);
+
+  transition: background 0.2s ease;
+}
+
+.st-pass-btn:hover {
+  background: rgba(14, 165, 233, 0.14);
+}
+
+.st-alert-error {
+  margin-top: 18px;
+  padding: 12px 16px;
+
+  border: 1px solid rgba(192, 38, 45, 0.3);
+  border-radius: 12px;
+  background: #fee2e2;
+  color: #991b1b;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ---------- toggle switches ---------- */
+
+.st-switch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.st-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(11, 79, 168, 0.1);
+}
+
+.st-switch-row:last-child {
+  border-bottom: 0;
+}
+
+.st-switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.st-switch-text strong {
+  color: var(--sxa-ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.st-switch-text span {
+  color: var(--sxa-muted);
+  font-size: 12.5px;
+}
+
+.st-switch {
+  position: relative;
+
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+
+  border: 0;
+  border-radius: 999px;
+  background: #c3d3e6;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  transition: background 0.3s ease;
+}
+
+.st-switch.is-on {
+  background: var(--sxa-sky-grad);
+}
+
+.st-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+
+  width: 22px;
+  height: 22px;
+
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(6, 26, 61, 0.3);
+
+  transition: transform 0.3s var(--sxa-ease);
+}
+
+.st-switch.is-on .st-switch-knob {
+  transform: translateX(20px);
+}
+
+.st-switch:focus-visible {
+  outline: 2px solid var(--sxa-sky);
+  outline-offset: 3px;
+}
+
+/* ---------- appearance: mode cards ---------- */
+
+.st-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.st-option {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  padding: 22px 12px;
+
+  border: 2px solid rgba(11, 79, 168, 0.2);
+  border-radius: 18px;
+  background: #fff;
+  color: var(--sxa-ink);
+
+  font-family: var(--sxa-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    border-color 0.25s ease,
+    transform 0.3s var(--sxa-ease),
+    box-shadow 0.3s ease;
+}
+
+.st-option:hover {
+  transform: translateY(-2px);
+  border-color: var(--sxa-sky);
+}
+
+.st-option.is-on {
+  border-color: var(--sxa-sky);
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+}
+
+.st-option-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+
+  width: 22px;
+  height: 22px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 50%;
+  background: var(--sxa-sky);
+  color: #fff;
+}
+
+/* ---------- appearance: accent colors ---------- */
+
+.st-accents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.st-accent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.st-swatch {
+  width: 48px;
+  height: 48px;
+
+  display: grid;
+  place-items: center;
+
+  border: 3px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(11, 79, 168, 0.22);
+
+  transition:
+    transform 0.3s var(--sxa-ease),
+    box-shadow 0.3s ease;
+}
+
+.st-accent:hover .st-swatch {
+  transform: scale(1.08);
+}
+
+.st-accent.is-on .st-swatch {
+  box-shadow: 0 0 0 3px var(--sxa-ink);
+}
+
+.st-accent-name {
+  color: var(--sxa-muted);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.st-accent:focus-visible .st-swatch {
+  outline: 2px solid var(--sxa-sky);
+  outline-offset: 3px;
+}
+
+/* ---------- footer ---------- */
+
+.st-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(11, 79, 168, 0.12);
+}
+
+.st-btn {
+  height: 44px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 0 22px;
+
+  border: 0;
+  border-radius: 14px;
+  background: var(--sxa-navy-grad);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(10, 42, 94, 0.25);
+
+  font-family: var(--sxa-font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+
+  transition:
+    transform 0.3s var(--sxa-ease),
+    box-shadow 0.3s ease;
+}
+
+.st-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(14, 165, 233, 0.4);
+}
+
+.st-btn:active {
+  transform: scale(0.97);
+}
+
+.st-btn:focus-visible {
+  outline: 2px solid var(--sxa-sky);
+  outline-offset: 2px;
+}
+
+.st-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #166534;
+  font-size: 13px;
+  font-weight: 700;
+
+  animation: stFade 0.3s var(--sxa-ease) both;
+}
+
+@keyframes stFade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- mobile ---------- */
+
+@media (max-width: 640px) {
+  .st-card {
+    padding: 18px;
+    border-radius: 18px;
+  }
+
+  .st-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .st-options {
+    grid-template-columns: 1fr;
+  }
+
+  .st-option {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 16px 18px;
+  }
+
+  .st-foot {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .st-saved {
+    justify-content: center;
+  }
+}
+
+/* 16px inputs stop iOS from zooming on focus */
+@media (max-width: 900px) {
+  .st-input,
+  .st-select,
+  .st-textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-card,
+  .st-saved {
+    animation: none;
+  }
+
+  .st-tab,
+  .st-switch,
+  .st-switch-knob,
+  .st-option,
+  .st-swatch,
+  .st-btn {
+    transition: none;
+  }
+}

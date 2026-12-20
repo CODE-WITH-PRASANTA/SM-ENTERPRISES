@@ -1,0 +1,792 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* =========================================================
+   HOMEREVIEW — CLEAN PREMIUM CUSTOMER REVIEWS
+   DEEP NAVY / COOL BLUE / SOFT IVORY
+========================================================= */
+
+.HomeReview {
+  --hr-ink: #08162b;
+  --hr-navy: #1d3050;
+  --hr-deep: #050e1d;
+  --hr-gold: #b8913f;
+  --hr-gold-light: #e2c47e;
+  --hr-ivory: #fbf8f2;
+  --hr-muted: #4b586b;
+  --hr-blue: #426b99;
+  --hr-blue-light: #a9c2df;
+  --hr-line: rgba(8, 22, 43, 0.13);
+
+  --hr-serif: "Cormorant Garamond", Georgia, serif;
+  --hr-sans: "Plus Jakarta Sans", sans-serif;
+
+  position: relative;
+  width: 100%;
+  padding: 5px 20px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 92% 10%,
+      rgba(66, 107, 153, 0.13),
+      transparent 27%
+    ),
+    radial-gradient(
+      circle at 5% 85%,
+      rgba(29, 48, 80, 0.07),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      #edf2f8 0%,
+      #ffffff 48%,
+      #eaf0f7 100%
+    );
+  color: var(--hr-ink);
+  font-family: var(--hr-sans);
+}
+
+.HomeReview,
+.HomeReview * {
+  box-sizing: border-box;
+}
+
+.HomeReview__container {
+  width: 100%;
+  margin: 0 auto;
+  padding: 5px 20px;
+}
+
+/* =========================================================
+   HEADING
+========================================================= */
+
+.HomeReview__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 34px;
+}
+
+.HomeReview__heading-content {
+  max-width: 720px;
+}
+
+.HomeReview__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+  color: #1d3050;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.HomeReview__eyebrow-line {
+  width: 28px;
+  height: 2px;
+  background: #426b99;
+}
+
+.HomeReview__heading h2 {
+  margin: 0;
+  color: #08162b;
+  font-family: var(--hr-serif);
+  font-size: clamp(43px, 5vw, 66px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.8px;
+}
+
+.HomeReview__heading h2 span {
+  color: #426b99;
+}
+
+.HomeReview__heading-content > p {
+  margin: 12px 0 0;
+  color: #46546a;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.HomeReview__heading-side {
+  flex-shrink: 0;
+  padding-bottom: 5px;
+}
+
+.HomeReview__rating-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.HomeReview__rating-stars {
+  color: #426b99;
+  font-size: 19px;
+  letter-spacing: 3px;
+}
+
+.HomeReview__rating-box > span {
+  color: #46546a;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   MARQUEE LABEL
+========================================================= */
+
+.HomeReview__marquee-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 13px;
+  color: #1d3050;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.HomeReview__live-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #426b99;
+  box-shadow: 0 0 0 4px rgba(66, 107, 153, 0.13);
+}
+
+.HomeReview__marquee-line {
+  width: 35px;
+  height: 1px;
+  background: rgba(66, 107, 153, 0.55);
+}
+
+.HomeReview__marquee-hint {
+  margin-left: auto;
+  color: #657187;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  text-transform: none;
+}
+
+/* =========================================================
+   MARQUEE TRACK
+========================================================= */
+
+.HomeReview__marquee-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.HomeReview__marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  padding: 12px 5px 25px;
+  isolation: isolate;
+}
+
+.HomeReview__marquee::before,
+.HomeReview__marquee::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  z-index: 3;
+  width: 42px;
+  height: 100%;
+  pointer-events: none;
+}
+
+.HomeReview__marquee::before {
+  left: 0;
+  background: linear-gradient(
+    90deg,
+    #edf2f8,
+    rgba(237, 242, 248, 0)
+  );
+}
+
+.HomeReview__marquee::after {
+  right: 0;
+  background: linear-gradient(
+    270deg,
+    #edf2f8,
+    rgba(237, 242, 248, 0)
+  );
+}
+
+.HomeReview__track {
+  display: flex;
+  align-items: stretch;
+  gap: 19px;
+  width: max-content;
+  animation: HomeReviewScroll 65s linear infinite;
+  will-change: transform;
+}
+
+.HomeReview__marquee:hover .HomeReview__track,
+.HomeReview__marquee:focus-within .HomeReview__track {
+  animation-play-state: paused;
+}
+
+/* =========================================================
+   REVIEW CARD
+========================================================= */
+
+.HomeReview__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 345px;
+  min-height: 245px;
+  padding: 22px 22px 18px;
+  overflow: hidden;
+  background: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    #fbf8f2 100%
+  );
+  border: 1px solid rgba(8, 22, 43, 0.09);
+  border-radius: 13px;
+  box-shadow:
+    0 8px 25px rgba(8, 22, 43, 0.055),
+    0 1px 2px rgba(8, 22, 43, 0.025);
+  transform: translateZ(0);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.35s ease,
+    box-shadow 0.45s ease;
+}
+
+.HomeReview__card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #426b99,
+    #a9c2df,
+    transparent
+  );
+  opacity: 0.9;
+}
+
+.HomeReview__card::after {
+  content: "";
+  position: absolute;
+  right: -43px;
+  bottom: -60px;
+  width: 145px;
+  height: 145px;
+  border: 1px solid rgba(66, 107, 153, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.5s ease;
+}
+
+.HomeReview__card:hover {
+  z-index: 2;
+  transform: translateY(-5px) scale(1.025);
+  border-color: rgba(66, 107, 153, 0.4);
+  box-shadow:
+    0 19px 42px rgba(8, 22, 43, 0.11),
+    0 5px 15px rgba(66, 107, 153, 0.07);
+}
+
+.HomeReview__card:hover::after {
+  transform: scale(1.3);
+}
+
+.HomeReview__card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.HomeReview__stars {
+  display: flex;
+  gap: 3px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.HomeReview__stars .is-filled {
+  color: var(--hr-gold);
+  text-shadow: 0 2px 7px rgba(184, 145, 63, 0.15);
+}
+
+.HomeReview__stars .is-empty {
+  color: #d8dce1;
+}
+
+.HomeReview__quote-mark {
+  height: 30px;
+  color: rgba(66, 107, 153, 0.22);
+  font-family: Georgia, serif;
+  font-size: 45px;
+  line-height: 1;
+}
+
+.HomeReview__review-text {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  margin: 0;
+  color: #3e4c60;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.HomeReview__card-divider {
+  width: 100%;
+  height: 1px;
+  margin: 15px 0 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(66, 107, 153, 0.3),
+    rgba(8, 22, 43, 0.06),
+    transparent
+  );
+}
+
+.HomeReview__customer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.HomeReview__avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  color: #1d3050;
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eaf0f7
+  );
+  border: 1px solid rgba(66, 107, 153, 0.25);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  transition:
+    color 0.3s ease,
+    background 0.3s ease;
+}
+
+.HomeReview__card:hover .HomeReview__avatar {
+  color: #ffffff;
+  background: var(--hr-ink);
+}
+
+.HomeReview__customer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.HomeReview__customer-info strong {
+  overflow: hidden;
+  color: #08162b;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HomeReview__customer-info span {
+  color: #68758a;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.HomeReview__product {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+  padding-left: 46px;
+  color: #34577f;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.HomeReview__product-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: #426b99;
+}
+
+/* =========================================================
+   BOTTOM CTA
+========================================================= */
+
+.HomeReview__bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  margin-top: 20px;
+  padding: 19px 23px;
+  overflow: hidden;
+  background: linear-gradient(
+    110deg,
+    #050e1d,
+    #08162b 70%,
+    #1d3050
+  );
+  border: 1px solid rgba(158, 181, 208, 0.22);
+  border-radius: 12px;
+}
+
+.HomeReview__bottom::after {
+  content: "";
+  position: absolute;
+  top: -90px;
+  right: 18%;
+  width: 180px;
+  height: 180px;
+  border: 1px solid rgba(158, 181, 208, 0.16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.HomeReview__bottom-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.HomeReview__bottom-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  color: #b9cee5;
+  background: rgba(158, 181, 208, 0.13);
+  border: 1px solid rgba(158, 181, 208, 0.25);
+  border-radius: 10px;
+  font-size: 17px;
+}
+
+.HomeReview__bottom-content strong {
+  display: block;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.HomeReview__bottom-content p {
+  margin: 4px 0 0;
+  color: #d4deeb;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.HomeReview__button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  flex-shrink: 0;
+  min-height: 42px;
+  padding: 0 17px;
+  color: #ffffff;
+  background: linear-gradient(
+    110deg,
+    #34577f,
+    #527ba8
+  );
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+
+.HomeReview__button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(66, 107, 153, 0.3);
+}
+
+.HomeReview__button-arrow {
+  font-size: 15px;
+  transition: transform 0.3s ease;
+}
+
+.HomeReview__button:hover .HomeReview__button-arrow {
+  transform: translate(3px, -3px);
+}
+
+/* =========================================================
+   MARQUEE ANIMATION
+========================================================= */
+
+@keyframes HomeReviewScroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1024px) {
+  .HomeReview {
+    padding: 5px 20px;
+  }
+
+  .HomeReview__heading {
+    margin-bottom: 28px;
+  }
+
+  .HomeReview__card {
+    width: 320px;
+    min-height: 240px;
+  }
+
+  .HomeReview__track {
+    gap: 15px;
+    animation-duration: 58s;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+  .HomeReview {
+    padding: 5px 20px;
+  }
+
+  .HomeReview__heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 25px;
+  }
+
+  .HomeReview__eyebrow {
+    margin-bottom: 11px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+  }
+
+  .HomeReview__heading h2 {
+    max-width: 520px;
+    font-size: clamp(37px, 8.5vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -0.5px;
+  }
+
+  .HomeReview__heading-content > p {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.75;
+  }
+
+  .HomeReview__heading-side {
+    padding: 0;
+  }
+
+  .HomeReview__rating-box {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .HomeReview__rating-stars {
+    font-size: 16px;
+  }
+
+  .HomeReview__rating-box > span {
+    align-self: center;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .HomeReview__marquee-label {
+    margin-bottom: 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+  }
+
+  .HomeReview__marquee-hint {
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .HomeReview__marquee {
+    padding: 10px 3px 18px;
+  }
+
+  .HomeReview__marquee::before,
+  .HomeReview__marquee::after {
+    width: 17px;
+  }
+
+  .HomeReview__track {
+    gap: 12px;
+    animation-duration: 48s;
+  }
+
+  .HomeReview__card {
+    width: min(82vw, 310px);
+    min-height: 225px;
+    padding: 19px 17px 16px;
+    border-radius: 12px;
+  }
+
+  .HomeReview__card-top {
+    margin-bottom: 11px;
+  }
+
+  .HomeReview__stars {
+    font-size: 13px;
+  }
+
+  .HomeReview__review-text {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.8;
+  }
+
+  .HomeReview__card-divider {
+    margin: 13px 0 11px;
+  }
+
+  .HomeReview__customer-info strong {
+    font-size: 11px;
+  }
+
+  .HomeReview__customer-info span {
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .HomeReview__product {
+    margin-top: 9px;
+    font-size: 10px;
+  }
+
+  .HomeReview__bottom {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+    padding: 16px;
+  }
+
+  .HomeReview__bottom-content strong {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .HomeReview__bottom-content p {
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .HomeReview__button {
+    width: 100%;
+    min-height: 43px;
+    justify-content: space-between;
+    padding: 0 15px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 390px) {
+  .HomeReview {
+    padding: 5px 20px;
+  }
+
+  .HomeReview__heading h2 {
+    font-size: 36px;
+  }
+
+  .HomeReview__card {
+    width: 84vw;
+    min-height: 220px;
+    padding: 17px 15px;
+  }
+
+  .HomeReview__review-text {
+    font-size: 11.5px;
+    line-height: 1.8;
+  }
+
+  .HomeReview__bottom {
+    padding: 14px;
+  }
+
+  .HomeReview__bottom-content {
+    gap: 10px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .HomeReview__track {
+    animation: none;
+  }
+
+  .HomeReview *,
+  .HomeReview *::before,
+  .HomeReview *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

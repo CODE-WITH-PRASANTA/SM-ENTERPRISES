@@ -1,0 +1,174 @@
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap");
+
+/* =========================================
+   SM ENTERPRISES ADMIN: SHELL + TOKENS
+   Every admin colour lives here
+========================================= */
+
+.sxa-shell {
+  /* palette */
+  --sxa-navy-deep: #061a3d;
+  --sxa-navy: #0a2a5e;
+  --sxa-blue: #0b4fa8;
+  --sxa-blue-bright: #1d6fd6;
+  --sxa-sky: #0ea5e9;
+  --sxa-sky-light: #38bdf8;
+  --sxa-sky-pale: #7dd3fc;
+  --sxa-ice: #e0f2fe;
+  --sxa-white: #ffffff;
+  --sxa-bg: #f4f9ff;
+
+  --sxa-ink: #0b1220;       /* black text */
+  --sxa-muted: #51647f;
+  --sxa-line: rgba(11, 79, 168, 0.16);
+
+  --sxa-navy-grad: linear-gradient(135deg, #061a3d 0%, #0a3d8f 55%, #1d6fd6 100%);
+  --sxa-sky-grad: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+
+  /* layout */
+  --sxa-sidebar-full: 288px;
+  --sxa-rail-w: 84px;
+  --sxa-sidebar-w: var(--sxa-sidebar-full);
+  --sxa-topbar-h: 68px;
+
+  --sxa-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sxa-font-ui: "Inter", "Segoe UI", system-ui, sans-serif;
+  --sxa-font-display: "Montserrat", "Segoe UI", system-ui, sans-serif;
+
+  position: relative;
+  min-height: 100vh;
+  color: var(--sxa-ink);
+  font-family: var(--sxa-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+.sxa-shell.is-collapsed {
+  --sxa-sidebar-w: var(--sxa-rail-w);
+}
+
+.sxa-shell *,
+.sxa-shell *::before,
+.sxa-shell *::after {
+  box-sizing: border-box;
+}
+
+.sxa-shell ::selection {
+  background: rgba(14, 165, 233, 0.35);
+  color: var(--sxa-navy-deep);
+}
+
+/* white + sky blue background */
+.sxa-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 100% -5%, rgba(14, 165, 233, 0.18), transparent 62%),
+    radial-gradient(760px 520px at 0% 108%, rgba(29, 111, 214, 0.14), transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f4f9ff 55%, #e8f3fd 100%);
+}
+
+/* =========================================
+   MAIN AREA
+========================================= */
+
+.sxa-main {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 100vh;
+  margin-left: var(--sxa-sidebar-w);
+  transition: margin-left 0.38s var(--sxa-ease);
+}
+
+.sxa-content {
+  min-width: 0;
+  padding: 28px 32px 48px;
+}
+
+.sxa-page {
+  animation: sxaPageIn 0.6s var(--sxa-ease) both;
+}
+
+@keyframes sxaPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sxa-page-title {
+  position: relative;
+  margin: 0 0 28px;
+  padding-bottom: 14px;
+  color: var(--sxa-navy);
+  font-family: var(--sxa-font-display);
+  font-size: clamp(26px, 3.2vw, 36px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.sxa-page-title::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 64px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--sxa-sky-grad);
+  animation: sxaTitleBar 0.9s var(--sxa-ease) 0.2s both;
+}
+
+@keyframes sxaTitleBar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 64px;
+  }
+}
+
+/* handy surface for admin pages: <div className="sxa-card"> */
+.sxa-card {
+  padding: 24px;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: 22px;
+  background: linear-gradient(160deg, #ffffff, rgba(232, 243, 253, 0.9));
+  box-shadow:
+    0 18px 44px rgba(10, 42, 94, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* =========================================
+   MOBILE / TABLET
+========================================= */
+
+@media (max-width: 900px) {
+  .sxa-main {
+    margin-left: 0;
+  }
+
+  .sxa-content {
+    padding: 22px 16px 44px;
+  }
+
+  .sxa-page-title {
+    margin-bottom: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sxa-main,
+  .sxa-page,
+  .sxa-page-title::after {
+    animation: none;
+    transition: none;
+  }
+}

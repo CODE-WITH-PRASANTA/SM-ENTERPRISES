@@ -1,0 +1,376 @@
+/* ==========================================
+   SM ENTERPRISE - CONTACT BANNER
+========================================== */
+
+.sm-about-two-section {
+  width: 100%;
+  padding: 70px 0;
+  margin: 0;
+  background: #f2f8f9;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.sm-about-two-section,
+.sm-about-two-section *,
+.sm-about-two-section *::before,
+.sm-about-two-section *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   MAIN CONTAINER
+========================================== */
+
+.sm-about-two-container {
+  width: 100%;
+  padding: 0 7.3%;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   MAIN BANNER
+========================================== */
+
+.sm-about-two-banner {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+
+  width: 100%;
+  min-height: 240px;
+  padding: 55px 60px;
+
+  background: #0b2438;
+  border: 1px solid #16374b;
+  border-radius: 16px;
+  overflow: hidden;
+
+  box-shadow: 0 10px 30px rgba(11, 36, 56, 0.08);
+}
+
+/* ==========================================
+   BACKGROUND PATTERN
+========================================== */
+
+.sm-about-two-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 8px;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+/* ==========================================
+   LEFT CONTENT
+========================================== */
+
+.sm-about-two-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 850px;
+}
+
+.sm-about-two-label {
+  display: inline-block;
+  color: #f5a437;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.sm-about-two-content h2 {
+  margin: 0 0 20px;
+  padding: 0;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(28px, 2.3vw, 40px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+
+.sm-about-two-content p {
+  margin: 0;
+  padding: 0;
+  color: #b1c6d3;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* ==========================================
+   BUTTON CONTAINER
+========================================== */
+
+.sm-about-two-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   COMMON BUTTON STYLE
+========================================== */
+
+.sm-about-two-call,
+.sm-about-two-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+
+  min-height: 62px;
+  padding: 16px 28px;
+  border-radius: 9px;
+
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* ==========================================
+   CALL BUTTON
+========================================== */
+
+.sm-about-two-call {
+  background: #f5a437;
+  color: #101820;
+  border: 1px solid #f5a437;
+}
+
+.sm-about-two-call:hover {
+  background: #ffb54d;
+  color: #101820;
+  border-color: #ffb54d;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(245, 164, 55, 0.25);
+}
+
+.sm-about-two-call:active {
+  transform: translateY(0);
+}
+
+/* ==========================================
+   WHATSAPP BUTTON
+========================================== */
+
+.sm-about-two-whatsapp {
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #385164;
+}
+
+.sm-about-two-whatsapp:hover {
+  background: #17384e;
+  color: #ffffff;
+  border-color: #8aa8bb;
+  transform: translateY(-3px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.sm-about-two-whatsapp:active {
+  transform: translateY(0);
+}
+
+.sm-about-two-call svg,
+.sm-about-two-whatsapp svg {
+  flex-shrink: 0;
+}
+
+/* ==========================================
+   LAPTOP
+========================================== */
+
+@media (max-width: 1200px) {
+  .sm-about-two-container {
+    padding: 0 5%;
+  }
+
+  .sm-about-two-banner {
+    padding: 40px;
+    gap: 25px;
+  }
+
+  .sm-about-two-content h2 {
+    font-size: 30px;
+  }
+
+  .sm-about-two-content p {
+    font-size: 16px;
+  }
+
+  .sm-about-two-call,
+  .sm-about-two-whatsapp {
+    padding: 14px 20px;
+    min-height: 54px;
+    font-size: 15px;
+  }
+}
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 992px) {
+  .sm-about-two-section {
+    padding: 50px 0;
+  }
+
+  .sm-about-two-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 25px;
+    padding: 35px;
+    min-height: auto;
+  }
+
+  .sm-about-two-content {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .sm-about-two-actions {
+    justify-content: flex-start;
+  }
+}
+
+/* ==========================================
+   MOBILE VIEW
+========================================== */
+
+@media (max-width: 768px) {
+  .sm-about-two-section {
+    padding: 30px 0;
+  }
+
+  .sm-about-two-container {
+    padding: 0 20px;
+  }
+
+  .sm-about-two-banner {
+    width: 100%;
+    padding: 26px 22px;
+    border-radius: 14px;
+    gap: 22px;
+  }
+
+  .sm-about-two-label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin-bottom: 12px;
+  }
+
+  .sm-about-two-content h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    letter-spacing: -0.5px;
+    margin-bottom: 14px;
+  }
+
+  .sm-about-two-content p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .sm-about-two-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .sm-about-two-call,
+  .sm-about-two-whatsapp {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 8px;
+    font-size: 14px;
+    gap: 7px;
+    border-radius: 8px;
+  }
+
+  .sm-about-two-call svg,
+  .sm-about-two-whatsapp svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* ==========================================
+   SMALL MOBILE
+========================================== */
+
+@media (max-width: 420px) {
+  .sm-about-two-container {
+    padding: 0 15px;
+  }
+
+  .sm-about-two-banner {
+    padding: 22px 17px;
+  }
+
+  .sm-about-two-content h2 {
+    font-size: 23px;
+  }
+
+  .sm-about-two-content p {
+    font-size: 14px;
+  }
+
+  .sm-about-two-actions {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sm-about-two-call,
+  .sm-about-two-whatsapp {
+    min-height: 48px;
+    font-size: 15px;
+  }
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.sm-about-two-call:focus-visible,
+.sm-about-two-whatsapp:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-about-two-call,
+  .sm-about-two-whatsapp {
+    transition: none;
+  }
+}

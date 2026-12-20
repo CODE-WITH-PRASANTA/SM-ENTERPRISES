@@ -1,0 +1,998 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* =====================================================
+   HOMESERVICE — PREMIUM SERVICES PREVIEW
+   Navy / Water Blue / Ice Blue / White
+===================================================== */
+
+.HomeService {
+  --hs-ink: #08162b;
+  --hs-ink-soft: #1d3050;
+  --hs-ink-deep: #050e1d;
+
+  --hs-blue: #328fc2;
+  --hs-blue-deep: #17618d;
+  --hs-blue-light: #a9d8f0;
+  --hs-ice: #eaf4fa;
+
+  --hs-white: #ffffff;
+  --hs-muted: #263449;
+  --hs-line: rgba(8, 22, 43, 0.13);
+
+  --hs-serif: "Cormorant Garamond", Georgia, serif;
+  --hs-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  position: relative;
+  width: 100%;
+  padding: 100px 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  background:
+    radial-gradient(ellipse at 8% 12%, rgba(50, 143, 194, 0.12), transparent 32%),
+    radial-gradient(ellipse at 92% 82%, rgba(8, 22, 43, 0.045), transparent 35%),
+    linear-gradient(135deg, #ffffff 0%, #f5faff 48%, #eaf4fa 100%);
+
+  color: var(--hs-ink);
+  font-family: var(--hs-sans);
+}
+
+.HomeService,
+.HomeService * {
+  box-sizing: border-box;
+}
+
+.HomeService__container {
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* =====================================================
+   HEADING
+===================================================== */
+
+.HomeService__heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 30px;
+  margin-bottom: 55px;
+}
+
+.HomeService__heading-left {
+  max-width: 740px;
+}
+
+.HomeService__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 17px;
+  color: var(--hs-blue-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+.HomeService__eyebrow-line {
+  width: 31px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--hs-blue-deep), var(--hs-blue-light));
+}
+
+.HomeService__heading h2 {
+  margin: 0;
+  color: var(--hs-ink);
+  font-family: var(--hs-serif);
+  font-size: clamp(45px, 5.4vw, 73px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -1.4px;
+}
+
+.HomeService__heading h2 span {
+  color: var(--hs-blue-deep);
+}
+
+.HomeService__heading p {
+  max-width: 600px;
+  margin: 19px 0 0;
+  color: #263449;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.9;
+}
+
+.HomeService__top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  flex-shrink: 0;
+  padding: 13px 0;
+  color: var(--hs-ink);
+  border-bottom: 1px solid rgba(50, 143, 194, 0.55);
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: gap 0.3s ease, color 0.3s ease;
+}
+
+.HomeService__top-link:hover {
+  gap: 20px;
+  color: var(--hs-blue-deep);
+}
+
+.HomeService__top-arrow {
+  color: var(--hs-blue);
+  font-size: 20px;
+}
+
+/* =====================================================
+   MAIN GRID
+===================================================== */
+
+.HomeService__main {
+  display: grid;
+  grid-template-columns: minmax(350px, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(35px, 6vw, 90px);
+}
+
+/* =====================================================
+   BRAND ORBIT VISUAL
+===================================================== */
+
+.HomeService__visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 470px;
+  overflow: hidden;
+  border-radius: 24px;
+
+  background:
+    radial-gradient(circle at 50% 48%, rgba(50, 143, 194, 0.22), transparent 46%),
+    linear-gradient(145deg, rgba(8, 22, 43, 0.99), rgba(29, 48, 80, 0.98));
+
+  box-shadow: 0 25px 65px rgba(8, 22, 43, 0.15);
+}
+
+.HomeService__visual::before,
+.HomeService__visual::after {
+  content: "";
+  position: absolute;
+  border: 1px solid rgba(169, 216, 240, 0.17);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.HomeService__visual::before {
+  width: 420px;
+  height: 420px;
+  top: -260px;
+  left: -160px;
+}
+
+.HomeService__visual::after {
+  width: 330px;
+  height: 330px;
+  right: -180px;
+  bottom: -200px;
+}
+
+.HomeService__visual-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -55%);
+  border-radius: 50%;
+  background: rgba(50, 143, 194, 0.2);
+  filter: blur(65px);
+  pointer-events: none;
+}
+
+.HomeService__orbit {
+  --orbit-size: 350px;
+  --orbit-radius: 145px;
+
+  position: relative;
+  width: var(--orbit-size);
+  height: var(--orbit-size);
+  flex-shrink: 0;
+  margin-top: 12px;
+}
+
+.HomeService__orbit-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(169, 216, 240, 0.23);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.HomeService__orbit-ring--outer {
+  width: 100%;
+  height: 100%;
+  border-style: dashed;
+  animation: HomeServiceRingSpin 60s linear infinite;
+}
+
+.HomeService__orbit-ring--inner {
+  width: 76%;
+  height: 76%;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ROTATING TRACK */
+
+.HomeService__orbit-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  animation: HomeServiceOrbitSpin 36s linear infinite;
+}
+
+.HomeService__brand-position {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--brand-angle)) translateY(calc(var(--orbit-radius) * -1));
+}
+
+/* BRAND LOGO CARD */
+
+.HomeService__brand-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 94px;
+  height: 37px;
+  padding: 4px 7px;
+  transform: translate(-50%, -50%);
+  color: var(--hs-ink);
+  background: var(--hs-white);
+  border: 1px solid rgba(169, 216, 240, 0.9);
+  border-radius: 8px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+  animation: HomeServiceCounterSpin 36s linear infinite;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.HomeService__brand-chip img {
+  display: block;
+  width: 21px;
+  height: 21px;
+  flex: 0 0 21px;
+  object-fit: contain;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.HomeService__brand-chip span {
+  overflow: hidden;
+  color: #17263d;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.HomeService__brand-chip:hover {
+  background: var(--hs-ice);
+  border-color: var(--hs-blue);
+  box-shadow: 0 5px 22px rgba(50, 143, 194, 0.3);
+}
+
+/* =====================================================
+   ORBIT CENTER
+===================================================== */
+
+.HomeService__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  width: 170px;
+  height: 170px;
+  padding: 15px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(169, 216, 240, 0.42);
+  border-radius: 50%;
+
+  background:
+    radial-gradient(circle at 35% 25%, rgba(255, 255, 255, 0.12), transparent 65%),
+    var(--hs-ink-deep);
+
+  box-shadow:
+    0 0 0 9px rgba(169, 216, 240, 0.06),
+    0 0 40px rgba(50, 143, 194, 0.2);
+
+  text-align: center;
+}
+
+.HomeService__center-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  margin-bottom: 6px;
+  color: var(--hs-blue-light);
+  animation: HomeServiceDropFloat 3s ease-in-out infinite;
+}
+
+.HomeService__center-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.HomeService__center > span {
+  color: var(--hs-blue-light);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.HomeService__center strong {
+  color: #fff;
+  font-family: var(--hs-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.HomeService__center-line {
+  width: 34px;
+  height: 1px;
+  margin: 7px 0 5px;
+  background: var(--hs-blue);
+}
+
+.HomeService__center small {
+  color: #e0eaf2;
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* ORBIT DECORATIONS */
+
+.HomeService__orbit-dot {
+  position: absolute;
+  z-index: 3;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--hs-blue-light);
+  box-shadow: 0 0 15px rgba(169, 216, 240, 0.7);
+}
+
+.HomeService__orbit-dot--one {
+  top: 12%;
+  left: 27%;
+}
+
+.HomeService__orbit-dot--two {
+  right: 10%;
+  bottom: 30%;
+  width: 6px;
+  height: 6px;
+}
+
+.HomeService__orbit-dot--three {
+  bottom: 13%;
+  left: 35%;
+  width: 5px;
+  height: 5px;
+}
+
+.HomeService__visual-caption {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  color: #e5f1f8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.HomeService__caption-star {
+  color: var(--hs-blue-light);
+  font-size: 15px;
+}
+
+/* =====================================================
+   SERVICE CARDS
+===================================================== */
+
+.HomeService__services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.HomeService__service {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 218px;
+  padding: 22px 20px 19px;
+  overflow: hidden;
+  color: inherit;
+
+  background: linear-gradient(145deg, #ffffff, #f4f9fd);
+  border: 1px solid var(--hs-line);
+  border-radius: 13px;
+  text-decoration: none;
+  box-shadow: 0 8px 25px rgba(8, 22, 43, 0.045);
+
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+}
+
+.HomeService__service::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--hs-blue-deep), var(--hs-blue-light));
+  transition: width 0.5s ease;
+}
+
+.HomeService__service:hover {
+  transform: translateY(-7px);
+  border-color: rgba(50, 143, 194, 0.48);
+  box-shadow: 0 18px 40px rgba(8, 22, 43, 0.09);
+}
+
+.HomeService__service:hover::before {
+  width: 100%;
+}
+
+.HomeService__service-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 19px;
+}
+
+.HomeService__service-number {
+  align-self: flex-start;
+  color: var(--hs-blue-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.HomeService__service-icon {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  margin-left: auto;
+  color: var(--hs-blue-deep);
+
+  background: linear-gradient(145deg, #ffffff, #eaf4fa);
+  border: 1px solid rgba(50, 143, 194, 0.25);
+  border-radius: 12px;
+
+  transition: transform 0.4s ease, background 0.3s ease, color 0.3s ease;
+}
+
+.HomeService__service-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.HomeService__service:hover .HomeService__service-icon {
+  color: #ffffff;
+  background: var(--hs-blue-deep);
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.HomeService__service-arrow {
+  color: var(--hs-blue);
+  font-size: 20px;
+  opacity: 0.75;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.HomeService__service:hover .HomeService__service-arrow {
+  opacity: 1;
+  transform: translate(3px, -3px);
+}
+
+.HomeService__service h3 {
+  margin: 0 0 8px;
+  color: var(--hs-ink);
+  font-family: var(--hs-serif);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.HomeService__service p {
+  min-height: 54px;
+  margin: 0;
+  color: #263449;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.75;
+}
+
+.HomeService__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.HomeService__tags span {
+  padding: 6px 8px;
+  color: #20344c;
+  background: linear-gradient(135deg, #eaf4fa, #dcecf6);
+  border: 1px solid rgba(50, 143, 194, 0.12);
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* =====================================================
+   BOTTOM CTA
+===================================================== */
+
+.HomeService__bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-top: 35px;
+  padding: 21px 27px;
+  overflow: hidden;
+
+  background:
+    radial-gradient(circle at 85% 15%, rgba(50, 143, 194, 0.22), transparent 34%),
+    linear-gradient(115deg, var(--hs-ink-deep), var(--hs-ink));
+
+  border: 1px solid rgba(169, 216, 240, 0.18);
+  border-radius: 12px;
+}
+
+.HomeService__bottom::after {
+  content: "";
+  position: absolute;
+  top: -90px;
+  right: 25%;
+  width: 190px;
+  height: 190px;
+  border: 1px solid rgba(169, 216, 240, 0.18);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.HomeService__bottom-left {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.HomeService__bottom-symbol {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  color: var(--hs-blue-light);
+  background: rgba(169, 216, 240, 0.12);
+  border: 1px solid rgba(169, 216, 240, 0.25);
+  border-radius: 11px;
+  font-size: 19px;
+}
+
+.HomeService__bottom-left strong {
+  display: block;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.HomeService__bottom-left p {
+  margin: 4px 0 0;
+  color: #e0eaf2;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.HomeService__button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-shrink: 0;
+  padding: 14px 19px;
+  color: #ffffff;
+  background: linear-gradient(115deg, var(--hs-blue-deep), var(--hs-blue));
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.HomeService__button:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(115deg, #125276, #247eae);
+  box-shadow: 0 10px 25px rgba(50, 143, 194, 0.3);
+}
+
+.HomeService__button-arrow {
+  font-size: 18px;
+  transition: transform 0.3s ease;
+}
+
+.HomeService__button:hover .HomeService__button-arrow {
+  transform: translateX(5px);
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes HomeServiceOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes HomeServiceCounterSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+@keyframes HomeServiceRingSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+@keyframes HomeServiceDropFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 1024px) {
+  .HomeService {
+    padding: 80px 5px;
+  }
+
+  .HomeService__heading {
+    margin-bottom: 40px;
+  }
+
+  .HomeService__main {
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.15fr);
+    gap: 30px;
+  }
+
+  .HomeService__visual {
+    min-height: 400px;
+  }
+
+  .HomeService__orbit {
+    --orbit-size: 300px;
+    --orbit-radius: 125px;
+  }
+
+  .HomeService__brand-chip {
+    width: 83px;
+    height: 34px;
+    gap: 5px;
+    padding: 4px 5px;
+  }
+
+  .HomeService__brand-chip img {
+    width: 19px;
+    height: 19px;
+    flex-basis: 19px;
+  }
+
+  .HomeService__brand-chip span {
+    font-size: 7px;
+  }
+
+  .HomeService__center {
+    width: 145px;
+    height: 145px;
+  }
+
+  .HomeService__center strong {
+    font-size: 17px;
+  }
+
+  .HomeService__service {
+    min-height: 220px;
+    padding: 18px 15px;
+  }
+
+  .HomeService__service h3 {
+    font-size: 23px;
+  }
+
+  .HomeService__service p {
+    font-size: 12px;
+  }
+
+  .HomeService__tags span {
+    font-size: 8px;
+  }
+}
+
+/* =====================================================
+   MOBILE AND SMALL TABLET
+===================================================== */
+
+@media (max-width: 760px) {
+  .HomeService {
+    padding: 70px 5px;
+  }
+
+  .HomeService__heading {
+    display: block;
+    margin-bottom: 31px;
+  }
+
+  .HomeService__eyebrow {
+    margin-bottom: 14px;
+    font-size: 9px;
+  }
+
+  .HomeService__heading h2 {
+    font-size: clamp(42px, 9vw, 58px);
+    line-height: 0.98;
+    letter-spacing: -0.7px;
+  }
+
+  .HomeService__heading p {
+    margin-top: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.85;
+  }
+
+  .HomeService__top-link {
+    margin-top: 14px;
+    font-size: 11px;
+  }
+
+  .HomeService__main {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .HomeService__visual {
+    min-height: 390px;
+    border-radius: 17px;
+  }
+
+  .HomeService__orbit {
+    --orbit-size: 300px;
+    --orbit-radius: 125px;
+  }
+
+  .HomeService__brand-chip {
+    width: 83px;
+    height: 34px;
+  }
+
+  .HomeService__center {
+    width: 145px;
+    height: 145px;
+  }
+
+  .HomeService__visual-caption {
+    margin-top: 0;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .HomeService__services {
+    gap: 11px;
+  }
+
+  .HomeService__service {
+    min-height: 215px;
+    padding: 17px 14px;
+    border-radius: 11px;
+  }
+
+  .HomeService__service-top {
+    margin-bottom: 15px;
+  }
+
+  .HomeService__service-icon {
+    width: 39px;
+    height: 39px;
+  }
+
+  .HomeService__service h3 {
+    font-size: 22px;
+  }
+
+  .HomeService__service p {
+    min-height: 64px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.75;
+  }
+
+  .HomeService__tags {
+    gap: 4px;
+    padding-top: 12px;
+  }
+
+  .HomeService__tags span {
+    padding: 5px 6px;
+    font-size: 8px;
+  }
+
+  .HomeService__bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 17px;
+    margin-top: 25px;
+    padding: 19px;
+  }
+
+  .HomeService__bottom-left strong {
+    font-size: 12px;
+  }
+
+  .HomeService__bottom-left p {
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.7;
+  }
+
+  .HomeService__button {
+    width: 100%;
+    justify-content: space-between;
+    padding: 14px 16px;
+    font-size: 11px;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 390px) {
+  .HomeService {
+    padding: 58px 5px;
+  }
+
+  .HomeService__heading h2 {
+    font-size: 39px;
+  }
+
+  .HomeService__visual {
+    min-height: 335px;
+  }
+
+  .HomeService__orbit {
+    --orbit-size: 260px;
+    --orbit-radius: 110px;
+  }
+
+  .HomeService__brand-chip {
+    width: 76px;
+    height: 31px;
+    gap: 4px;
+    padding: 3px 5px;
+  }
+
+  .HomeService__brand-chip img {
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
+  }
+
+  .HomeService__brand-chip span {
+    font-size: 6.5px;
+  }
+
+  .HomeService__center {
+    width: 126px;
+    height: 126px;
+  }
+
+  .HomeService__center-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .HomeService__center strong {
+    font-size: 16px;
+  }
+
+  .HomeService__center small {
+    font-size: 5px;
+  }
+
+  .HomeService__service {
+    min-height: 220px;
+    padding: 14px 11px;
+  }
+
+  .HomeService__service h3 {
+    font-size: 20px;
+  }
+
+  .HomeService__service p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .HomeService__tags span {
+    font-size: 7px;
+  }
+
+  .HomeService__bottom-left strong {
+    font-size: 11px;
+  }
+
+  .HomeService__bottom-left p {
+    font-size: 10px;
+  }
+}
+
+/* =====================================================
+   REDUCED MOTION ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .HomeService *,
+  .HomeService *::before,
+  .HomeService *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

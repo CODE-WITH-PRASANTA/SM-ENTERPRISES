@@ -1,0 +1,380 @@
+
+/* =========================================================
+   UpperTopbar.css — SM ENTERPRISE
+   NAVY / GOLD / IVORY THEME
+   All class names start with UpperTopbar
+========================================================= */
+
+.UpperTopbar {
+  --UpperTopbar-navy: #08162b;
+  --UpperTopbar-navy-soft: #1d3050;
+  --UpperTopbar-navy-deep: #050e1d;
+  --UpperTopbar-gold: #b8913f;
+  --UpperTopbar-gold-light: #e2c47e;
+  --UpperTopbar-ivory: #fbf8f2;
+
+  --UpperTopbar-text: #fbf8f2;
+  --UpperTopbar-muted: rgba(251, 248, 242, 0.78);
+  --UpperTopbar-border: rgba(184, 145, 63, 0.35);
+
+  --UpperTopbar-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  position: relative;
+  z-index: 1001;
+  width: 100%;
+
+  display: grid;
+  grid-template-rows: 1fr;
+  visibility: visible;
+
+  background: linear-gradient(
+    100deg,
+    var(--UpperTopbar-navy-deep) 0%,
+    var(--UpperTopbar-navy) 50%,
+    var(--UpperTopbar-navy-soft) 100%
+  );
+
+  color: var(--UpperTopbar-text);
+  font-family: inherit;
+
+  transition:
+    grid-template-rows 0.45s var(--UpperTopbar-ease),
+    opacity 0.35s ease,
+    visibility 0s linear 0s;
+}
+
+.UpperTopbar *,
+.UpperTopbar *::before,
+.UpperTopbar *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Bottom Gold Highlight ---------- */
+
+.UpperTopbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(184, 145, 63, 0.15) 10%,
+    var(--UpperTopbar-gold) 35%,
+    var(--UpperTopbar-gold-light) 50%,
+    var(--UpperTopbar-gold) 65%,
+    rgba(184, 145, 63, 0.15) 90%,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+/* ---------- Hidden State ---------- */
+
+.UpperTopbar.UpperTopbar--hidden {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    grid-template-rows 0.45s var(--UpperTopbar-ease),
+    opacity 0.3s ease,
+    visibility 0s linear 0.45s;
+}
+
+.UpperTopbar .UpperTopbar__wrapper {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ---------- Container ---------- */
+
+.UpperTopbar .UpperTopbar__container {
+  width: 100%;
+  max-width: 1500px;
+  min-height: 44px;
+  margin: 0 auto;
+  padding: 6px clamp(16px, 2.5vw, 36px);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+/* =========================================
+   LEFT: CONTACT DETAILS
+========================================= */
+
+.UpperTopbar .UpperTopbar__contacts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.UpperTopbar .UpperTopbar__contact {
+  margin: 0;
+  padding: 0;
+}
+
+.UpperTopbar .UpperTopbar__contact + .UpperTopbar__contact {
+  position: relative;
+}
+
+.UpperTopbar .UpperTopbar__contact + .UpperTopbar__contact::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: 50%;
+
+  width: 1px;
+  height: 16px;
+
+  background: rgba(226, 196, 126, 0.35);
+  transform: translateY(-50%);
+}
+
+.UpperTopbar .UpperTopbar__contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 4px 0;
+
+  color: var(--UpperTopbar-text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-decoration: none;
+
+  transition: color 0.25s ease;
+}
+
+/* Contact Icons */
+
+.UpperTopbar .UpperTopbar__contact-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 26px;
+  height: 26px;
+
+  border-radius: 50%;
+
+  background: rgba(184, 145, 63, 0.16);
+  color: var(--UpperTopbar-gold-light);
+
+  font-size: 11px;
+
+  transition:
+    background 0.3s var(--UpperTopbar-ease),
+    color 0.3s var(--UpperTopbar-ease),
+    transform 0.3s var(--UpperTopbar-ease);
+}
+
+.UpperTopbar .UpperTopbar__contact-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Contact Hover */
+
+.UpperTopbar .UpperTopbar__contact-link:hover,
+.UpperTopbar .UpperTopbar__contact-link:focus-visible {
+  color: var(--UpperTopbar-gold-light);
+}
+
+.UpperTopbar .UpperTopbar__contact-link:hover .UpperTopbar__contact-icon,
+.UpperTopbar .UpperTopbar__contact-link:focus-visible .UpperTopbar__contact-icon {
+  background: var(--UpperTopbar-gold);
+  color: var(--UpperTopbar-navy-deep);
+
+  transform: scale(1.1) rotate(-6deg);
+}
+
+/* =========================================
+   RIGHT: SOCIAL ICONS
+========================================= */
+
+.UpperTopbar .UpperTopbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.UpperTopbar .UpperTopbar__socials {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.UpperTopbar .UpperTopbar__social {
+  margin: 0;
+  padding: 0;
+}
+
+.UpperTopbar .UpperTopbar__social-link {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+
+  border-radius: 50%;
+
+  background: rgba(251, 248, 242, 0.09);
+  color: var(--UpperTopbar-text);
+
+  font-size: 12px;
+  text-decoration: none;
+
+  transition:
+    background 0.3s var(--UpperTopbar-ease),
+    color 0.3s var(--UpperTopbar-ease),
+    transform 0.3s var(--UpperTopbar-ease);
+}
+
+.UpperTopbar .UpperTopbar__social-link:hover,
+.UpperTopbar .UpperTopbar__social-link:focus-visible {
+  background: var(--UpperTopbar-gold);
+  color: var(--UpperTopbar-navy-deep);
+
+  transform: translateY(-2px);
+}
+
+/* ---------- Focus ---------- */
+
+.UpperTopbar a:focus-visible {
+  outline: 2px solid var(--UpperTopbar-gold-light);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+/* Small Laptops */
+
+@media (max-width: 1024px) {
+  .UpperTopbar .UpperTopbar__contacts {
+    gap: 4px 22px;
+  }
+
+  .UpperTopbar .UpperTopbar__contact-link {
+    font-size: 13.5px;
+  }
+}
+
+/* Tablets */
+
+@media (max-width: 768px) {
+  .UpperTopbar .UpperTopbar__container {
+    gap: 8px 16px;
+  }
+}
+
+/* Phones: Center Contacts, Hide Socials */
+
+@media (max-width: 640px) {
+  .UpperTopbar .UpperTopbar__container {
+    justify-content: center;
+    padding: 6px 14px;
+  }
+
+  .UpperTopbar .UpperTopbar__actions {
+    display: none;
+  }
+
+  .UpperTopbar .UpperTopbar__contacts {
+    justify-content: center;
+    gap: 2px 20px;
+    width: 100%;
+  }
+
+  .UpperTopbar .UpperTopbar__contact + .UpperTopbar__contact::before {
+    left: -11px;
+  }
+
+  .UpperTopbar .UpperTopbar__contact-link {
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .UpperTopbar .UpperTopbar__contact-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+  }
+}
+
+/* Small Phones */
+
+@media (max-width: 420px) {
+  .UpperTopbar .UpperTopbar__contacts {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 2px 10px;
+  }
+
+  .UpperTopbar .UpperTopbar__contact + .UpperTopbar__contact::before {
+    display: none;
+  }
+
+  .UpperTopbar .UpperTopbar__contact-link {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .UpperTopbar .UpperTopbar__contact-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 9px;
+  }
+}
+
+/* Very Small Phones */
+
+@media (max-width: 340px) {
+  .UpperTopbar .UpperTopbar__contacts {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+}
+
+/* Large Screens */
+
+@media (min-width: 1600px) {
+  .UpperTopbar .UpperTopbar__container {
+    max-width: 1680px;
+  }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .UpperTopbar,
+  .UpperTopbar *,
+  .UpperTopbar *::before,
+  .UpperTopbar *::after {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

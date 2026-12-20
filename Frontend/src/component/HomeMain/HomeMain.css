@@ -1,0 +1,1113 @@
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* =========================================================
+   HOME MAIN — PREMIUM WATER PURIFICATION WEBSITE
+   Deep Navy / Soft Navy / Ice Blue / Water Blue
+========================================================= */
+
+html {
+  scroll-behavior: smooth;
+}
+
+.HomeMain {
+  --ink: #08162b;
+  --ink-soft: #1d3050;
+  --ink-deep: #050e1d;
+
+  --blue: #328fc2;
+  --blue-deep: #17618d;
+  --blue-light: #a9d8f0;
+
+  --ice: #eaf4fa;
+  --white: #ffffff;
+  --muted: #52647a;
+
+  --line: rgba(8, 22, 43, 0.12);
+
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  position: relative;
+  width: 100%;
+  padding: 0 5px;
+  box-sizing: border-box;
+  overflow-x: clip;
+
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.HomeMain *,
+.HomeMain *::before,
+.HomeMain *::after {
+  box-sizing: border-box;
+}
+
+.HomeMain h1,
+.HomeMain h2,
+.HomeMain h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+}
+
+.HomeMain p {
+  line-height: 1.8;
+}
+
+.HomeMain :focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+
+/* =========================================================
+   HERO SECTION
+========================================================= */
+
+.hm-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: flex;
+  align-items: flex-end;
+
+  width: 100%;
+  max-width: none;
+  min-height: min(820px, calc(100svh - 24px));
+
+  margin: 0;
+  padding: clamp(28px, 6vw, 88px);
+  padding-bottom: 105px;
+
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--white);
+
+  touch-action: pan-y;
+}
+
+/* =========================================================
+   BACKGROUND SLIDES
+========================================================= */
+
+.hm-slide {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+
+  opacity: 0;
+  transform: scale(1.08);
+
+  transition:
+    opacity 1.1s ease,
+    transform 8s ease-out;
+}
+
+.hm-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* =========================================================
+   HERO OVERLAY
+========================================================= */
+
+.hm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    rgba(5, 14, 29, 0.94) 0%,
+    rgba(8, 22, 43, 0.84) 32%,
+    rgba(8, 22, 43, 0.55) 65%,
+    rgba(8, 22, 43, 0.2) 100%
+  );
+}
+
+.hm-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background: linear-gradient(
+    0deg,
+    rgba(5, 14, 29, 0.72) 0%,
+    transparent 48%
+  );
+}
+
+/* =========================================================
+   HERO CONTENT
+========================================================= */
+
+.hm-hero-copy {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  animation: hmRise 0.9s ease both;
+}
+
+.hm-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+
+  margin-bottom: 25px;
+
+  color: var(--blue-light);
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hm-kicker-line {
+  display: inline-block;
+  width: 35px;
+  height: 2px;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    var(--blue-deep),
+    var(--blue-light)
+  );
+}
+
+.hm-hero h1 {
+  max-width: 850px;
+
+  color: var(--white);
+  font-family: var(--serif);
+  font-size: clamp(48px, 6.4vw, 88px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -1.2px;
+  text-wrap: balance;
+}
+
+.hm-hero p {
+  max-width: 510px;
+
+  margin: 24px 0 32px;
+
+  color: rgba(255, 255, 255, 0.94);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.9;
+}
+
+/* =========================================================
+   HERO BUTTON
+========================================================= */
+
+.hm-btn {
+  position: relative;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+
+  min-height: 56px;
+  padding: 0 30px;
+
+  border: 1px solid var(--blue);
+  border-radius: 7px;
+
+  background: linear-gradient(
+    120deg,
+    var(--blue-deep),
+    var(--blue)
+  );
+
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+
+  text-decoration: none;
+  cursor: pointer;
+
+  box-shadow: 0 12px 28px rgba(50, 143, 194, 0.24);
+
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease,
+    background 0.35s ease,
+    color 0.35s ease;
+}
+
+.hm-btn span {
+  font-size: 19px;
+  transition: transform 0.3s ease;
+}
+
+.hm-btn:hover {
+  transform: translateY(-4px);
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--ink);
+  box-shadow: 0 16px 34px rgba(50, 143, 194, 0.3);
+}
+
+.hm-btn:hover span {
+  transform: translateX(4px);
+}
+
+.hm-btn:active {
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   SLIDER DOTS
+========================================================= */
+
+.hm-dots {
+  position: absolute;
+  z-index: 3;
+  bottom: 34px;
+  left: clamp(28px, 6vw, 88px);
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hm-dots button {
+  position: relative;
+  width: 58px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.48),
+    rgba(255, 255, 255, 0.48)
+  ) center / 100% 2px no-repeat;
+}
+
+.hm-dots button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 14px;
+  transform: translateY(-50%);
+}
+
+.hm-dots i {
+  position: absolute;
+  left: 0;
+  top: 16px;
+
+  display: block;
+  width: 100%;
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    var(--blue-deep),
+    var(--blue-light)
+  );
+
+  transform-origin: left;
+  animation: hmFill 7s linear forwards;
+}
+
+/* =========================================================
+   QUICK ENQUIRY POPUP OVERLAY
+========================================================= */
+
+.hm-enquiry-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+
+  padding: 20px;
+
+  background: rgba(5, 14, 29, 0.76);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+
+  animation: hmOverlayIn 0.35s ease both;
+}
+
+/* =========================================================
+   POPUP BOX
+========================================================= */
+
+.hm-enquiry-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 40px);
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  background: var(--white);
+  border: 1px solid rgba(50, 143, 194, 0.2);
+  border-radius: 13px;
+
+  box-shadow:
+    0 25px 80px rgba(0, 0, 0, 0.3),
+    0 4px 18px rgba(8, 22, 43, 0.12);
+
+  scrollbar-width: thin;
+  scrollbar-color: var(--blue-light) transparent;
+
+  animation: hmModalIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* =========================================================
+   POPUP HEADER
+========================================================= */
+
+.hm-enquiry-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+
+  padding: 19px 20px 17px;
+
+  background: linear-gradient(
+    115deg,
+    var(--ink-deep),
+    var(--ink),
+    var(--ink-soft)
+  );
+
+  border-bottom: 1px solid rgba(169, 216, 240, 0.18);
+}
+
+.hm-enquiry-heading {
+  min-width: 0;
+}
+
+.hm-enquiry-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-bottom: 7px;
+
+  color: var(--blue-light);
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.hm-enquiry-eyebrow span {
+  width: 17px;
+  height: 2px;
+  border-radius: 10px;
+  background: var(--blue);
+}
+
+.hm-enquiry-heading h2 {
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.5px;
+}
+
+.hm-enquiry-heading p {
+  margin: 6px 0 0;
+
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.hm-enquiry-close {
+  display: grid;
+  place-items: center;
+
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+
+  padding: 0;
+
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+
+  font-family: Arial, sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    transform 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.hm-enquiry-close:hover {
+  background: var(--blue-deep);
+  border-color: var(--blue);
+  transform: rotate(90deg);
+}
+
+/* =========================================================
+   FORM BODY
+========================================================= */
+
+.hm-enquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+
+  padding: 19px 20px 17px;
+
+  background: var(--white);
+}
+
+.hm-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.hm-form-field label {
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.hm-form-field input,
+.hm-form-field select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  height: 43px;
+
+  padding: 0 12px;
+
+  color: var(--ink);
+  background: #f8fbfd;
+
+  border: 1px solid rgba(8, 22, 43, 0.17);
+  border-radius: 6px;
+
+  outline: none;
+
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.hm-form-field input::placeholder {
+  color: #718093;
+  opacity: 1;
+}
+
+.hm-form-field input:focus,
+.hm-form-field select:focus {
+  background: var(--white);
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(50, 143, 194, 0.12);
+}
+
+.hm-form-field select {
+  cursor: pointer;
+  appearance: auto;
+}
+
+.hm-form-field input:invalid:not(:placeholder-shown) {
+  border-color: #d66b6b;
+}
+
+/* =========================================================
+   SUBMIT BUTTON
+========================================================= */
+
+.hm-enquiry-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  width: 100%;
+  min-height: 45px;
+
+  margin-top: 1px;
+  padding: 0 16px;
+
+  color: var(--white);
+  background: linear-gradient(
+    110deg,
+    var(--blue-deep),
+    var(--blue)
+  );
+
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  box-shadow: 0 6px 16px rgba(23, 97, 141, 0.16);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.hm-enquiry-submit span {
+  font-size: 17px;
+  transition: transform 0.25s ease;
+}
+
+.hm-enquiry-submit:hover {
+  background: var(--ink-soft);
+  border-color: var(--ink-soft);
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(8, 22, 43, 0.2);
+}
+
+.hm-enquiry-submit:hover span {
+  transform: translateX(4px);
+}
+
+.hm-enquiry-submit:active {
+  transform: translateY(0);
+}
+
+.hm-enquiry-footnote {
+  margin: 0;
+  padding-top: 1px;
+
+  color: #657286;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1.65;
+  text-align: center;
+}
+
+/* =========================================================
+   SUCCESS STATE
+========================================================= */
+
+.hm-enquiry-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 34px 24px 28px;
+  text-align: center;
+}
+
+.hm-success-icon {
+  display: grid;
+  place-items: center;
+
+  width: 48px;
+  height: 48px;
+
+  margin-bottom: 15px;
+
+  color: var(--white);
+  background: var(--blue-deep);
+  border-radius: 50%;
+
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.hm-enquiry-success h3 {
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.hm-enquiry-success p {
+  max-width: 310px;
+  margin: 9px 0 20px;
+
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.hm-enquiry-success button {
+  min-height: 40px;
+  padding: 0 25px;
+
+  color: var(--white);
+  background: var(--blue-deep);
+  border: 0;
+  border-radius: 5px;
+
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+/* =========================================================
+   ANIMATIONS
+========================================================= */
+
+@keyframes hmRise {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hmFill {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hmOverlayIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hmModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1440px) {
+  .hm-hero {
+    min-height: 850px;
+  }
+
+  .hm-hero-copy {
+    max-width: 850px;
+  }
+
+  .hm-hero h1 {
+    font-size: clamp(76px, 5.5vw, 96px);
+  }
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1024px) {
+  .hm-hero {
+    min-height: min(760px, calc(100svh - 24px));
+    padding: 55px 40px 100px;
+  }
+
+  .hm-hero-copy {
+    max-width: 680px;
+  }
+
+  .hm-hero h1 {
+    font-size: clamp(48px, 7vw, 72px);
+  }
+
+  .hm-hero p {
+    max-width: 460px;
+    font-size: 15px;
+  }
+
+  .hm-dots {
+    left: 40px;
+  }
+}
+
+/* =========================================================
+   SMALL TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+  .hm-hero {
+    min-height: 680px;
+    padding: 40px 27px 100px;
+  }
+
+  .hm-hero h1 {
+    font-size: clamp(44px, 8vw, 64px);
+  }
+
+  .hm-hero-kicker {
+    margin-bottom: 22px;
+    font-size: 10px;
+  }
+
+  .hm-hero p {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .hm-dots {
+    left: 27px;
+    bottom: 28px;
+  }
+}
+
+/* =========================================================
+   MOBILE — PRIORITY
+========================================================= */
+
+@media (max-width: 600px) {
+  .HomeMain {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .hm-hero {
+    min-height: max(560px, calc(100svh - 16px));
+
+    width: 100%;
+    margin: 0;
+    padding: 32px 19px 100px;
+  }
+
+  .hm-hero::before {
+    background: linear-gradient(
+      90deg,
+      rgba(5, 14, 29, 0.92),
+      rgba(8, 22, 43, 0.72)
+    );
+  }
+
+  .hm-hero::after {
+    background: linear-gradient(
+      0deg,
+      rgba(5, 14, 29, 0.82),
+      transparent 75%
+    );
+  }
+
+  .hm-hero-copy {
+    max-width: 100%;
+  }
+
+  .hm-hero-kicker {
+    gap: 8px;
+    margin-bottom: 19px;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+
+  .hm-kicker-line {
+    width: 25px;
+  }
+
+  .hm-hero h1 {
+    font-size: clamp(40px, 10vw, 54px);
+    line-height: 1.12;
+    letter-spacing: -0.5px;
+  }
+
+  .hm-hero p {
+    max-width: 100%;
+    margin: 18px 0 25px;
+    font-size: 13px;
+    line-height: 1.85;
+  }
+
+  .hm-hero .hm-btn {
+    width: 100%;
+    min-height: 51px;
+    padding: 0 20px;
+    font-size: 12px;
+  }
+
+  .hm-dots {
+    left: 19px;
+    bottom: 24px;
+    gap: 9px;
+  }
+
+  .hm-dots button {
+    width: 48px;
+    height: 32px;
+  }
+
+  .hm-dots i {
+    top: 15px;
+  }
+
+  /* Popup overlay */
+
+  .hm-enquiry-overlay {
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  /* Popup box */
+
+  .hm-enquiry-modal {
+    width: 100%;
+    max-width: 410px;
+    max-height: calc(100dvh - 28px);
+    border-radius: 11px;
+  }
+
+  .hm-enquiry-header {
+    gap: 10px;
+    padding: 16px 15px 14px;
+  }
+
+  .hm-enquiry-eyebrow {
+    margin-bottom: 6px;
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .hm-enquiry-heading h2 {
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .hm-enquiry-heading p {
+    margin-top: 5px;
+    font-size: 9px;
+    line-height: 1.55;
+  }
+
+  .hm-enquiry-close {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+    font-size: 23px;
+  }
+
+  .hm-enquiry-form {
+    gap: 11px;
+    padding: 15px 15px 14px;
+  }
+
+  .hm-form-field {
+    gap: 5px;
+  }
+
+  .hm-form-field label {
+    font-size: 9px;
+    letter-spacing: 0.9px;
+  }
+
+  .hm-form-field input,
+  .hm-form-field select {
+    height: 42px;
+    padding: 0 11px;
+    font-size: 12px;
+    border-radius: 5px;
+  }
+
+  .hm-enquiry-submit {
+    min-height: 44px;
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  .hm-enquiry-footnote {
+    font-size: 8px;
+    line-height: 1.55;
+  }
+
+  .hm-enquiry-success {
+    padding: 28px 18px 23px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+  .hm-hero {
+    min-height: 540px;
+    padding: 28px 15px 90px;
+  }
+
+  .hm-hero h1 {
+    font-size: 38px;
+  }
+
+  .hm-hero p {
+    font-size: 12px;
+  }
+
+  .hm-dots {
+    left: 15px;
+    bottom: 20px;
+  }
+
+  .hm-dots button {
+    width: 42px;
+  }
+
+  .hm-enquiry-overlay {
+    padding: 10px;
+  }
+
+  .hm-enquiry-modal {
+    max-height: calc(100dvh - 20px);
+  }
+
+  .hm-enquiry-header {
+    padding: 14px 13px 12px;
+  }
+
+  .hm-enquiry-form {
+    gap: 9px;
+    padding: 13px;
+  }
+
+  .hm-form-field input,
+  .hm-form-field select {
+    height: 40px;
+    font-size: 11px;
+  }
+
+  .hm-enquiry-heading h2 {
+    font-size: 15px;
+  }
+}
+
+/* =========================================================
+   SHORT MOBILE SCREENS
+========================================================= */
+
+@media (max-height: 650px) and (max-width: 600px) {
+  .hm-enquiry-overlay {
+    align-items: flex-start;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .hm-enquiry-modal {
+    max-height: calc(100dvh - 16px);
+  }
+
+  .hm-enquiry-header {
+    padding-top: 11px;
+    padding-bottom: 10px;
+  }
+
+  .hm-enquiry-form {
+    gap: 8px;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+
+  .hm-form-field input,
+  .hm-form-field select {
+    height: 37px;
+  }
+
+  .hm-enquiry-submit {
+    min-height: 40px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .HomeMain *,
+  .HomeMain *::before,
+  .HomeMain *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .hm-hero-copy {
+    opacity: 1;
+    transform: none;
+  }
+
+  .hm-slide {
+    transform: none;
+  }
+}
