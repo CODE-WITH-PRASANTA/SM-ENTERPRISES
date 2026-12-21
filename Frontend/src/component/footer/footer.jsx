@@ -48,7 +48,7 @@ const Footer = () => {
               onClick={scrollTop}
               aria-label="SM Enterprises home"
             >
-              <img src={LOGO} alt="SM Enterprises" />
+              <img src='https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/SM_ENTERPRISE_LOGO.png' alt="Logo" />
             </Link>
 
             <p>

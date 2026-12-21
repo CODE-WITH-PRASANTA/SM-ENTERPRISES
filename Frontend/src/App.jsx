@@ -1,71 +1,98 @@
+import React, { useState, useEffect } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+} from "react-router-dom";
 
-import React from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-
+import Loader from "./component/Loader/Loader";
 import Navbar from "./component/navbar/navbar";
 import Footer from "./component/footer/footer";
-import './App.css'
+import "./App.css";
+
 import Topbar from "./component/Topbar/Topbar";
 import UpperTopbar from "./component/UpperTopbar/UpperTopbar";
+
 import Home from "./Pages/Home/Home";
 import Service from "./Pages/Service/Service";
 import Product from "./Pages/Product/Product";
-import Contacts from "./Pages/Home/Contacts/Contacts";
+import Contacts from "./Pages/Contacts/Contacts";
 import FandQ from "./Pages/FandQ/FandQ";
 import ServiceArea from "./Pages/ServiceArea/ServiceArea";
 import Waterreport from "./Pages/Waterreport/Waterreport";
 import About from "./Pages/About/About";
 
-// Import your pages here
-// import WaterPurifier from "./component/waterpurifier/waterpurifier";
-// import CommercialRO from "./component/commercialro/commercialro";
-// import WaterCoolers from "./component/watercoolers/watercoolers";
-// import Services from "./component/services/services";
-// import ServiceAreas from "./component/serviceareas/serviceareas";
-// import WaterReport from "./component/waterreport/waterreport";
-// import About from "./component/about/about";
-// import Contact from "./component/contact/contact";
-// import BookService from "./component/bookservice/bookservice";
+// Floating WhatsApp Button
+import FloatingIconform from "./component/FloatingIconform/FloatingIconform";
+
+/* ========== AUTOMATIC SCROLL TO TOP ========== */
+
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  }, [pathname]);
+
+  return null;
+};
+
+/* ========== MAIN APP ========== */
 
 const App = () => {
+  const [loading, setLoading] = useState(true);
+
   return (
     <BrowserRouter>
+
+      {/* Automatically scroll to top on page change */}
+      <ScrollToTop />
+
+      {/* Loader - Only on initial load or refresh */}
+      {loading && (
+        <Loader onComplete={() => setLoading(false)} />
+      )}
+
       <div className="app">
 
-        <UpperTopbar/>
+        <UpperTopbar />
         <Navbar />
-        <Topbar/>
+        <Topbar />
 
         <main>
           <Routes>
-            {/* Add your page components when ready */}
 
-             <Route path="/" element={<Home/>} /> 
-             <Route path="/contact" element={<Contacts/>}/>
-             <Route path="/about" element={<About/>}/>
-            {/* <Route path="/purifiers/water-purifier" element={<WaterPurifier />} /> */}
-            {/* <Route path="/purifiers/commercial-ro-water-purifier" element={<CommercialRO />} /> */}
-            {/* <Route path="/purifiers/water-coolers" element={<WaterCoolers />} /> */}
-             <Route path="/services" element={<Service/>} /> 
-             <Route path="/water-report" element={<Waterreport/>} /> 
-               
-               <Route path="/products" element={<Product/>} /> 
-               <Route path="/faq" element={<FandQ/>} /> 
-               <Route path="/service-areas" element={<ServiceArea/>}/>
-            {/* <Route path="/service-areas" element={<ServiceAreas />} /> */}
-            {/* <Route path="/water-report" element={<WaterReport />} /> */}
-            {/* <Route path="/about" element={<About />} /> */}
-            {/* <Route path="/contact" element={<Contact />} /> */}
-            {/* <Route path="/book-service" element={<BookService />} /> */}
-            
-            
+            <Route path="/" element={<Home />} />
+
+            <Route path="/contact" element={<Contacts />} />
+
+            <Route path="/about" element={<About />} />
+
+            <Route path="/services" element={<Service />} />
+
+            <Route path="/water-report" element={<Waterreport />} />
+
+            <Route path="/products" element={<Product />} />
+
+            <Route path="/faq" element={<FandQ />} />
+
+            <Route path="/service-areas" element={<ServiceArea />} />
 
           </Routes>
         </main>
 
         <Footer />
 
+        {/* Floating WhatsApp - Available on All Pages */}
+        <FloatingIconform />
+
       </div>
+
     </BrowserRouter>
   );
 };

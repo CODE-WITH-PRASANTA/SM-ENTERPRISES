@@ -1,129 +1,91 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import "./Homeabout.css";
 
 /* =====================================================
-   HOME ABOUT — ODISHA SERVICE AREAS
-   Water Purifier & Electronics Services
+   DATA
 ===================================================== */
 
+const makeArea = (number, name, city, zone, pincodes, coverage) => ({
+  number,
+  name,
+  city,
+  zone,
+  pincodes,
+  coverage: coverage || "Local service support",
+  water: "On-site TDS test",
+  response: "Booking confirmed",
+});
+
 const serviceAreas = [
-  {
-    name: "Patia",
-    city: "Bhubaneswar",
-    zone: "NORTH",
-    pincodes: "751024 · 751031",
-    water: "On-site TDS test",
-    response: "Booking confirmed",
-    coverage: "Local service support",
-    number: "01",
-  },
-  {
-    name: "Saheed Nagar",
-    city: "Bhubaneswar",
-    zone: "EAST",
-    pincodes: "751007 · 751022",
-    water: "On-site TDS test",
-    response: "Booking confirmed",
-    coverage: "Local service support",
-    number: "02",
-  },
-  {
-    name: "Khandagiri",
-    city: "Bhubaneswar",
-    zone: "SOUTH",
-    pincodes: "751030 · 751019",
-    water: "On-site TDS test",
-    response: "Booking confirmed",
-    coverage: "Local service support",
-    number: "03",
-  },
-  {
-    name: "CDA",
-    city: "Cuttack",
-    zone: "CENTRAL",
-    pincodes: "753014 · 753015",
-    water: "On-site TDS test",
-    response: "Booking confirmed",
-    coverage: "Local service support",
-    number: "04",
-  },
-  {
-    name: "Puri Town",
-    city: "Puri",
-    zone: "COASTAL",
-    pincodes: "752001 · 752002",
-    water: "On-site TDS test",
-    response: "Booking confirmed",
-    coverage: "Service by appointment",
-    number: "05",
-  },
-  {
-    name: "Dhenkanal Town",
-    city: "Dhenkanal",
-    zone: "WEST",
-    pincodes: "759001",
-    water: "On-site TDS test",
-    response: "Booking confirmed",
-    coverage: "Local service support",
-    number: "06",
-  },
+  makeArea("01", "Patia", "Bhubaneswar", "NORTH", "751024 · 751031"),
+  makeArea("02", "Saheed Nagar", "Bhubaneswar", "EAST", "751007 · 751022"),
+  makeArea("03", "Khandagiri", "Bhubaneswar", "SOUTH", "751030 · 751019"),
+  makeArea("04", "CDA", "Cuttack", "CENTRAL", "753014 · 753015"),
+  makeArea("05", "Puri Town", "Puri", "COASTAL", "752001 · 752002", "Service by appointment"),
+  makeArea("06", "Dhenkanal Town", "Dhenkanal", "WEST", "759001"),
+];
+
+const highlights = [
+  { icon: "water", title: "Water Quality", text: "TDS testing at your location" },
+  { icon: "clock", title: "Service Scheduling", text: "Confirmed when you book" },
+  { icon: "team", title: "Customer Support", text: "For homes and businesses" },
 ];
 
 /* =====================================================
-   INLINE ICONS
+   ICONS
 ===================================================== */
 
-const AreaIcon = ({ type }) => {
-  const common = {
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.65,
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    "aria-hidden": true,
-  };
-
-  if (type === "clock") {
-    return (
-      <svg {...common}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
-      </svg>
-    );
-  }
-
-  if (type === "water") {
-    return (
-      <svg {...common}>
-        <path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5Z" />
-        <path d="M9 15.5c.2 1.5 1.2 2.4 2.7 2.8" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg {...common}>
+const iconPaths = {
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  water: (
+    <>
+      <path d="M12 2.5S5 10 5 15a7 7 0 0 0 14 0c0-5-7-12.5-7-12.5Z" />
+      <path d="M9 15.5c.2 1.5 1.2 2.4 2.7 2.8" />
+    </>
+  ),
+  team: (
+    <>
       <path d="M16 20v-1.5a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V20" />
       <circle cx="10" cy="7" r="4" />
       <path d="M20 20v-1.5a4 4 0 0 0-3-3.87M16 3.2a4 4 0 0 1 0 7.6" />
-    </svg>
-  );
+    </>
+  ),
 };
 
+const AreaIcon = ({ type }) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {iconPaths[type]}
+  </svg>
+);
+
 /* =====================================================
-   MAIN component
+   COMPONENT
 ===================================================== */
 
 const Homeabout = () => {
+  // Scrolls to the About section if it is on this page
+  const scrollToAbout = () => {
+    document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <section className="Homeabout" id="home-service-areas">
       <div className="Homeabout__container">
-
-        {/* SECTION HEADING */}
-
+        {/* HEADING */}
         <div className="Homeabout__heading">
           <div className="Homeabout__heading-content">
             <span className="Homeabout__eyebrow">
@@ -132,64 +94,39 @@ const Homeabout = () => {
             </span>
 
             <h2>
-              Serving Odisha with
-              <br />
+              Serving Odisha with <br />
               <span>care, quality and commitment.</span>
             </h2>
 
             <p>
-              Bringing water purification products, essential RO
-              components and electronics closer to homes and businesses
-              across Odisha. Explore some of our service locations below.
+              Bringing water purification products, essential RO components
+              and electronics closer to homes and businesses across Odisha.
+              Explore some of our service locations below.
             </p>
           </div>
 
           <Link to="/services" className="Homeabout__all-link">
-            <span>Explore All Services</span>
-            <span className="Homeabout__link-arrow">↗</span>
+            Explore All Services
+            <span aria-hidden="true">↗</span>
           </Link>
         </div>
 
-        {/* LOCATION SUMMARY */}
-
+        {/* SUMMARY */}
         <div className="Homeabout__summary">
-          <div className="Homeabout__summary-item">
-            <span className="Homeabout__summary-icon">
-              <AreaIcon type="water" />
-            </span>
-            <div>
-              <strong>Water Quality</strong>
-              <span>TDS testing at your location</span>
+          {highlights.map((item) => (
+            <div className="Homeabout__summary-item" key={item.title}>
+              <span className="Homeabout__summary-icon">
+                <AreaIcon type={item.icon} />
+              </span>
+              <div>
+                <strong>{item.title}</strong>
+                <p>{item.text}</p>
+              </div>
             </div>
-          </div>
-
-          <span className="Homeabout__summary-divider" />
-
-          <div className="Homeabout__summary-item">
-            <span className="Homeabout__summary-icon">
-              <AreaIcon type="clock" />
-            </span>
-            <div>
-              <strong>Service Scheduling</strong>
-              <span>Confirmed when you book</span>
-            </div>
-          </div>
-
-          <span className="Homeabout__summary-divider" />
-
-          <div className="Homeabout__summary-item">
-            <span className="Homeabout__summary-icon">
-              <AreaIcon type="team" />
-            </span>
-            <div>
-              <strong>Customer Support</strong>
-              <span>For homes and businesses</span>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* SERVICE AREA CARDS */}
-
+        {/* AREA CARDS */}
         <div className="Homeabout__grid">
           {serviceAreas.map((area, index) => (
             <article
@@ -198,15 +135,11 @@ const Homeabout = () => {
               style={{ "--card-index": index }}
             >
               <div className="Homeabout__card-top">
-                <div className="Homeabout__location-title">
-                  <span className="Homeabout__card-number">
-                    {area.number}
-                  </span>
-
+                <div>
+                  <span className="Homeabout__card-number">{area.number}</span>
                   <h3>{area.name}</h3>
                   <span className="Homeabout__city">{area.city}</span>
                 </div>
-
                 <span className="Homeabout__zone">{area.zone}</span>
               </div>
 
@@ -215,84 +148,69 @@ const Homeabout = () => {
                 {area.pincodes}
               </div>
 
-              <div className="Homeabout__card-divider" />
-
               <div className="Homeabout__details">
-                <div className="Homeabout__detail-row">
-                  <span className="Homeabout__detail-label">
-                    <AreaIcon type="water" />
-                    Water profile
-                  </span>
-                  <strong>{area.water}</strong>
-                </div>
-
-                <div className="Homeabout__detail-row">
-                  <span className="Homeabout__detail-label">
-                    <AreaIcon type="clock" />
-                    Response
-                  </span>
-                  <strong>{area.response}</strong>
-                </div>
-
-                <div className="Homeabout__detail-row">
-                  <span className="Homeabout__detail-label">
-                    <AreaIcon type="team" />
-                    Coverage
-                  </span>
-                  <strong>{area.coverage}</strong>
-                </div>
+                {[
+                  ["water", "Water profile", area.water],
+                  ["clock", "Response", area.response],
+                  ["team", "Coverage", area.coverage],
+                ].map(([icon, label, value]) => (
+                  <div className="Homeabout__detail-row" key={label}>
+                    <span className="Homeabout__detail-label">
+                      <AreaIcon type={icon} />
+                      {label}
+                    </span>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
               </div>
 
               <Link
                 to="/services"
                 className="Homeabout__card-link"
-                aria-label={`Explore services in ${area.name}, ${area.city}`}
+                aria-label={`${area.name} service details, ${area.city}`}
               >
-                <span>{area.name} service details</span>
-                <span className="Homeabout__card-link-arrow">→</span>
+                {area.name} service details
+                <span aria-hidden="true">→</span>
               </Link>
             </article>
           ))}
         </div>
 
-        {/* WATER QUALITY NOTE */}
-
+        {/* NOTE */}
         <div className="Homeabout__note">
-          <span className="Homeabout__note-icon">✦</span>
+          <span className="Homeabout__note-icon" aria-hidden="true">✦</span>
           <p>
-            Water quality can vary from one building and water source
-            to another, even within the same locality. We recommend
-            checking the inlet water TDS at your tap before selecting
-            a suitable purification system. Service availability and
-            visit timing are confirmed during booking.
+            Water quality can vary from one building and water source to
+            another, even within the same locality. We recommend checking the
+            inlet water TDS at your tap before selecting a suitable
+            purification system. Service availability and visit timing are
+            confirmed during booking.
           </p>
         </div>
 
         {/* ABOUT CTA */}
-
         <div className="Homeabout__bottom">
-          <div className="Homeabout__bottom-content">
-            <span className="Homeabout__bottom-eyebrow">
-              GET TO KNOW US
-            </span>
-
+          <div>
+            <span className="Homeabout__bottom-eyebrow">GET TO KNOW US</span>
             <h3>
               More than products.
               <span> A commitment to better living.</span>
             </h3>
-
             <p>
-              Discover our approach, our values and our commitment
-              to dependable water purification and electronics solutions.
+              Discover our approach, our values and our commitment to
+              dependable water purification and electronics solutions.
             </p>
           </div>
 
-          <Link to="/#about" className="Homeabout__about-button">
-            <span>Discover About Us</span>
-            <span className="Homeabout__about-arrow">↗</span>
+          <Link
+            to="/#about"
+            className="Homeabout__about-button"
+            onClick={scrollToAbout}
+          >
+            Discover About Us
+            <span aria-hidden="true">↗</span>
           </Link>
         </div>
-
       </div>
     </section>
   );

@@ -12,60 +12,49 @@ const CATEGORIES = [
   { slug: "cook-top", label: "Cook Tops" },
 ];
 
-/* ---------------- ONLINE PRODUCT IMAGES ---------------- */
+/* ---------------- PRODUCT IMAGES ---------------- */
 
 const PRODUCT_IMAGES = {
-  // AquaPure RO + UV 8L Water Purifier
   1: [
     "https://rodekho.com/wp-content/uploads/2025/02/WhatsApp-Image-2025-03-11-at-8.42.13-AM-2.jpeg",
   ],
 
-  // AquaPure UV + UF Compact Purifier
   2: [
     "https://cpimg.tistatic.com/09015255/b/4/CRYSTAL-NXT-UV-Plus-UF-BOOSTER.jpg",
   ],
 
-  // AquaPure Alkaline RO Purifier
   3: [
     "https://www.rocareindia.com/uploads/product_image/product_658_1.jpg",
   ],
 
-  // CoolFlow 40L Steel Water Cooler
   4: [
     "https://tiimg.tistatic.com/fp/2/004/239/water-cooler-521.jpg",
   ],
 
-  // CoolFlow 80L Commercial Cooler
   5: [
     "https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/voltas-water-cooler-fs-4080-n-20260220123105042.webp",
   ],
 
-  // ClearAir 60cm Auto-Clean Chimney
   6: [
     "https://ventoraindia.com/cdn/shop/files/LuxChim_Chimney_60_cm_White_588x588_crop_center.png?v=1776625007",
   ],
 
-  // ClearAir 90cm Curved Glass Chimney
   7: [
     "https://www.mystore.in/s/62ea2c599d1398fa16dbae0a/g/ab33c23b24f64dcb8d56f473b5a825b5/front-view-of-kitchen-chimney-curved-glass-420x420.jpeg",
   ],
 
-  // FlameCraft 3 Burner Glass Cook Top
   8: [
     "https://nandilathgmart.com/wp-content/uploads/2025/04/Sera-70-1024x1024.jpg",
   ],
 
-  // FlameCraft 4 Burner Cook Top
   9: [
     "https://res.cloudinary.com/shufersal/image/upload/f_auto%2Cq_auto/v1551800922/prod/product_images/products_zoom/ZUM66_Z_P_6939962622255_2.png",
   ],
 
-  // AquaPure Commercial RO 50 LPH
   10: [
     "https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/commercial-reverse-osmosis-sys-20240605213503756.png",
   ],
 
-  // AquaPure Commercial RO 100 LPH
   11: [
     "https://images.squarespace-cdn.com/content/v1/5e3c526059dab76ec78f7ae2/1584051517311-MEU40QG8OJ2SHPNR8484/Pure%2BH2O%2BMachine%2B10.png",
   ],
@@ -73,6 +62,8 @@ const PRODUCT_IMAGES = {
 
 const FALLBACK_IMAGE =
   "https://placehold.co/600x600/eaf4fa/17618d?text=SM+ENTERPRISE";
+
+/* ---------------- CREATE PRODUCT ---------------- */
 
 const createProduct = (
   id,
@@ -112,7 +103,11 @@ const SAMPLE_PRODUCTS = [
     17999,
     4.4,
     2310,
-    ["8 L storage tank", "RO + UV + TDS control", "7-stage purification"],
+    [
+      "8 L storage tank",
+      "RO + UV + TDS control",
+      "7-stage purification",
+    ],
     {
       Capacity: "8 L",
       Technology: "RO + UV",
@@ -129,7 +124,11 @@ const SAMPLE_PRODUCTS = [
     9999,
     4.1,
     980,
-    ["Works without electricity (UF)", "Compact design", "Good for municipal water"],
+    [
+      "UV + UF purification",
+      "Compact design",
+      "Good for municipal water",
+    ],
     {
       Capacity: "6 L",
       Technology: "UV + UF",
@@ -146,7 +145,11 @@ const SAMPLE_PRODUCTS = [
     21999,
     4.5,
     1540,
-    ["Adds essential minerals", "9 L tank", "Smart purity alert"],
+    [
+      "Adds essential minerals",
+      "9 L tank",
+      "Smart purity alert",
+    ],
     {
       Capacity: "9 L",
       Technology: "RO + UV + Alkaline",
@@ -163,7 +166,11 @@ const SAMPLE_PRODUCTS = [
     24999,
     4.2,
     410,
-    ["40 L storage", "Hot, normal & cold", "Stainless steel body"],
+    [
+      "40 L storage",
+      "Hot, normal & cold",
+      "Stainless steel body",
+    ],
     {
       Capacity: "40 L",
       Cooling: "Compressor",
@@ -180,7 +187,11 @@ const SAMPLE_PRODUCTS = [
     41999,
     4.3,
     265,
-    ["80 L capacity", "Ideal for offices & schools", "Fast cooling"],
+    [
+      "80 L capacity",
+      "Ideal for offices & schools",
+      "Fast cooling",
+    ],
     {
       Capacity: "80 L",
       Cooling: "Compressor",
@@ -197,7 +208,11 @@ const SAMPLE_PRODUCTS = [
     20999,
     4.3,
     1220,
-    ["1200 m3/h suction", "Auto-clean technology", "Touch + gesture control"],
+    [
+      "1200 m3/h suction",
+      "Auto-clean technology",
+      "Touch + gesture control",
+    ],
     {
       Width: "60 cm",
       Suction: "1200 m3/h",
@@ -214,7 +229,11 @@ const SAMPLE_PRODUCTS = [
     25999,
     4.4,
     860,
-    ["1400 m3/h suction", "Curved toughened glass", "LED lamps"],
+    [
+      "1400 m3/h suction",
+      "Curved toughened glass",
+      "LED lamps",
+    ],
     {
       Width: "90 cm",
       Suction: "1400 m3/h",
@@ -231,7 +250,11 @@ const SAMPLE_PRODUCTS = [
     8999,
     4.2,
     1730,
-    ["Toughened glass top", "Brass burners", "Auto ignition"],
+    [
+      "Toughened glass top",
+      "Brass burners",
+      "Auto ignition",
+    ],
     {
       Burners: "3",
       Material: "Toughened Glass",
@@ -248,7 +271,11 @@ const SAMPLE_PRODUCTS = [
     11999,
     4.5,
     690,
-    ["4 brass burners", "Heavy-duty pan supports", "Easy-clean surface"],
+    [
+      "4 brass burners",
+      "Heavy-duty pan supports",
+      "Easy-clean surface",
+    ],
     {
       Burners: "4",
       Material: "Toughened Glass",
@@ -265,7 +292,11 @@ const SAMPLE_PRODUCTS = [
     58999,
     4.3,
     190,
-    ["50 litres per hour", "Industrial-grade membrane", "Suits shops & small offices"],
+    [
+      "50 litres per hour",
+      "Industrial-grade membrane",
+      "Suits shops & small offices",
+    ],
     {
       Output: "50 LPH",
       Technology: "RO + UV",
@@ -283,7 +314,11 @@ const SAMPLE_PRODUCTS = [
     89999,
     4.4,
     120,
-    ["100 litres per hour", "Stainless steel frame", "Auto flush"],
+    [
+      "100 litres per hour",
+      "Stainless steel frame",
+      "Auto flush",
+    ],
     {
       Output: "100 LPH",
       Technology: "RO + UV",
@@ -297,14 +332,38 @@ const SAMPLE_PRODUCTS = [
 /* ---------------- HELPERS ---------------- */
 
 const formatPrice = (value) =>
-  "₹" + Number(value).toLocaleString("en-IN");
+  "₹" + Number(value || 0).toLocaleString("en-IN");
 
 const discount = (price, mrp) =>
-  mrp > price ? Math.round(((mrp - price) / mrp) * 100) : 0;
+  mrp > price
+    ? Math.round(((mrp - price) / mrp) * 100)
+    : 0;
+
+/* FIXED: Decode product ID */
 
 const getIdFromHash = () => {
-  const match = window.location.hash.match(/^#\/product\/(.+)$/);
-  return match ? decodeURIcomponent(match[1]) : null;
+  const match = window.location.hash.match(
+    /^#\/product\/(.+)$/
+  );
+
+  if (!match) return null;
+
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return null;
+  }
+};
+
+/* ---------------- IMAGE ERROR HANDLER ---------------- */
+
+const handleImageError = (event) => {
+  const image = event.currentTarget;
+
+  if (image.dataset.fallback === "true") return;
+
+  image.dataset.fallback = "true";
+  image.src = FALLBACK_IMAGE;
 };
 
 /* ---------------- RATING ---------------- */
@@ -312,9 +371,12 @@ const getIdFromHash = () => {
 function Rating({ value, count }) {
   return (
     <span className="ProductMain__rating">
-      <b>{Number(value).toFixed(1)} ★</b>
+      <b>{Number(value || 0).toFixed(1)} ★</b>
+
       {count != null && (
-        <em>({Number(count).toLocaleString("en-IN")})</em>
+        <em>
+          ({Number(count).toLocaleString("en-IN")})
+        </em>
       )}
     </span>
   );
@@ -326,10 +388,20 @@ function Price({ price, mrp, big = false }) {
   const saved = discount(price, mrp);
 
   return (
-    <div className={`ProductMain__price ${big ? "is-big" : ""}`}>
+    <div
+      className={`ProductMain__price ${
+        big ? "is-big" : ""
+      }`}
+    >
       <strong>{formatPrice(price)}</strong>
-      {mrp > price && <s>{formatPrice(mrp)}</s>}
-      {saved > 0 && <span>{saved}% off</span>}
+
+      {mrp > price && (
+        <s>{formatPrice(mrp)}</s>
+      )}
+
+      {saved > 0 && (
+        <span>{saved}% off</span>
+      )}
     </div>
   );
 }
@@ -337,6 +409,8 @@ function Price({ price, mrp, big = false }) {
 /* ---------------- PRODUCT CARD ---------------- */
 
 function ProductCard({ product, onOpen }) {
+  const saved = discount(product.price, product.mrp);
+
   return (
     <button
       type="button"
@@ -348,23 +422,26 @@ function ProductCard({ product, onOpen }) {
           src={product.images?.[0] || FALLBACK_IMAGE}
           alt={product.name}
           loading="lazy"
-          onError={(event) => {
-            event.currentTarget.onerror = null;
-            event.currentTarget.src = FALLBACK_IMAGE;
-          }}
+          onError={handleImageError}
         />
 
-        {discount(product.price, product.mrp) > 0 && (
-          <i>{discount(product.price, product.mrp)}% OFF</i>
+        {saved > 0 && (
+          <i>{saved}% OFF</i>
         )}
       </div>
 
       <div className="ProductMain__card-body">
         <h3>{product.name}</h3>
 
-        <Rating value={product.rating} count={product.ratingCount} />
+        <Rating
+          value={product.rating}
+          count={product.ratingCount}
+        />
 
-        <Price price={product.price} mrp={product.mrp} />
+        <Price
+          price={product.price}
+          mrp={product.mrp}
+        />
 
         {product.stock <= 5 && product.stock > 0 && (
           <small className="ProductMain__low">
@@ -382,7 +459,7 @@ function ProductCard({ product, onOpen }) {
   );
 }
 
-/* ---------------- MAIN component ---------------- */
+/* ---------------- MAIN COMPONENT ---------------- */
 
 export default function ProductMain({
   products = SAMPLE_PRODUCTS,
@@ -394,66 +471,122 @@ export default function ProductMain({
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("relevance");
-  const [activeId, setActiveId] = useState(getIdFromHash());
+
+  const [activeId, setActiveId] = useState(
+    getIdFromHash
+  );
+
   const [cart, setCart] = useState([]);
   const [toast, setToast] = useState("");
   const [imgIndex, setImgIndex] = useState(0);
   const [qty, setQty] = useState(1);
 
-  /* URL hash navigation */
+  /* ---------------- HASH NAVIGATION ---------------- */
 
   useEffect(() => {
     const handleHashChange = () => {
       setActiveId(getIdFromHash());
       setImgIndex(0);
       setQty(1);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      window.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant",
+      });
     };
 
-    window.addEventListener("hashchange", handleHashChange);
+    window.addEventListener(
+      "hashchange",
+      handleHashChange
+    );
 
     return () => {
-      window.removeEventListener("hashchange", handleHashChange);
+      window.removeEventListener(
+        "hashchange",
+        handleHashChange
+      );
     };
   }, []);
 
-  /* Toast auto hide */
+  /* ---------------- TOAST AUTO HIDE ---------------- */
 
   useEffect(() => {
     if (!toast) return;
 
-    const timer = setTimeout(() => setToast(""), 2200);
+    const timer = setTimeout(() => {
+      setToast("");
+    }, 2200);
 
     return () => clearTimeout(timer);
   }, [toast]);
 
-  /* Navigation */
+  /* ---------------- OPEN PRODUCT ---------------- */
 
   const openProduct = (id) => {
-    window.location.hash = `/product/${encodeURIcomponent(id)}`;
+    const productId = String(id);
+
+    setActiveId(productId);
+    setImgIndex(0);
+    setQty(1);
+
+    window.location.hash =
+      `/product/${encodeURIComponent(productId)}`;
+
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
   };
+
+  /* ---------------- BACK TO PRODUCTS ---------------- */
 
   const goBack = () => {
+    setActiveId(null);
+    setImgIndex(0);
+    setQty(1);
+
     window.location.hash = "";
+
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
   };
 
-  /* Cart */
+  /* ---------------- CART ---------------- */
 
-  const cartCount = cart.reduce((total, item) => total + item.qty, 0);
+  const cartCount = cart.reduce(
+    (total, item) => total + item.qty,
+    0
+  );
 
   const addToCart = (product, quantity = 1) => {
     setCart((previous) => {
-      const existing = previous.find((item) => item.id === product.id);
+      const existing = previous.find(
+        (item) => item.id === product.id
+      );
 
       if (existing) {
         return previous.map((item) =>
           item.id === product.id
-            ? { ...item, qty: item.qty + quantity }
+            ? {
+                ...item,
+                qty: item.qty + quantity,
+              }
             : item
         );
       }
 
-      return [...previous, { id: product.id, qty: quantity }];
+      return [
+        ...previous,
+        {
+          id: product.id,
+          qty: quantity,
+        },
+      ];
     });
 
     setToast("Product added to cart");
@@ -463,6 +596,8 @@ export default function ProductMain({
     }
   };
 
+  /* ---------------- BUY NOW ---------------- */
+
   const buyNow = (product, quantity = 1) => {
     if (onBuyNow) {
       onBuyNow(product, quantity);
@@ -471,40 +606,60 @@ export default function ProductMain({
     }
   };
 
-  /* Filtering and sorting */
+  /* ---------------- FILTER AND SORT ---------------- */
 
   const visibleProducts = useMemo(() => {
-    let list = products.filter(
-      (product) =>
-        (category === "all" || product.category === category) &&
-        product.name.toLowerCase().includes(search.trim().toLowerCase())
-    );
+    let list = products.filter((product) => {
+      const matchesCategory =
+        category === "all" ||
+        product.category === category;
+
+      const matchesSearch = String(product.name)
+        .toLowerCase()
+        .includes(search.trim().toLowerCase());
+
+      return matchesCategory && matchesSearch;
+    });
 
     if (sort === "price-asc") {
-      list = [...list].sort((a, b) => a.price - b.price);
+      list = [...list].sort(
+        (a, b) => a.price - b.price
+      );
     }
 
     if (sort === "price-desc") {
-      list = [...list].sort((a, b) => b.price - a.price);
+      list = [...list].sort(
+        (a, b) => b.price - a.price
+      );
     }
 
     if (sort === "rating") {
-      list = [...list].sort((a, b) => b.rating - a.rating);
+      list = [...list].sort(
+        (a, b) => b.rating - a.rating
+      );
     }
 
     return list;
   }, [products, category, search, sort]);
 
+  /* ---------------- CATEGORY COUNT ---------------- */
+
   const countOf = (slug) =>
     slug === "all"
       ? products.length
-      : products.filter((product) => product.category === slug).length;
+      : products.filter(
+          (product) => product.category === slug
+        ).length;
+
+  /* ---------------- ACTIVE PRODUCT ---------------- */
 
   const activeProduct = activeId
-    ? products.find((product) => product.id === activeId)
+    ? products.find(
+        (product) => String(product.id) === activeId
+      )
     : null;
 
-  /* Similar products */
+  /* ---------------- SIMILAR PRODUCTS ---------------- */
 
   const similarProducts = useMemo(() => {
     if (!activeProduct) return [];
@@ -512,28 +667,31 @@ export default function ProductMain({
     const sameCategory = products.filter(
       (product) =>
         product.category === activeProduct.category &&
-        product.id !== activeProduct.id
+        String(product.id) !== String(activeProduct.id)
     );
 
     const otherCategory = products.filter(
       (product) =>
         product.category !== activeProduct.category &&
-        product.id !== activeProduct.id
+        String(product.id) !== String(activeProduct.id)
     );
 
-    return [...sameCategory, ...otherCategory].slice(0, 6);
+    return [
+      ...sameCategory,
+      ...otherCategory,
+    ].slice(0, 6);
   }, [activeProduct, products]);
 
-  /* Shared topbar */
+  /* ---------------- SHARED TOPBAR ---------------- */
 
   const topbar = (
     <header className="ProductMain__topbar">
-      {activeProduct ? (
+      {activeId ? (
         <button
           type="button"
           className="ProductMain__icon-btn"
           onClick={goBack}
-          aria-label="Go back"
+          aria-label="Back to products"
         >
           ←
         </button>
@@ -544,17 +702,19 @@ export default function ProductMain({
         </div>
       )}
 
-      {!activeProduct && (
+      {!activeId && (
         <input
           className="ProductMain__search"
           type="search"
           placeholder="Search products..."
           value={search}
-          onChange={(event) => setSearch(event.target.value)}
+          onChange={(event) =>
+            setSearch(event.target.value)
+          }
         />
       )}
 
-      {activeProduct && (
+      {activeId && (
         <div className="ProductMain__topbar-title">
           Product Details
         </div>
@@ -563,28 +723,42 @@ export default function ProductMain({
       <button
         type="button"
         className="ProductMain__icon-btn ProductMain__cart-btn"
-        onClick={() =>
-          onCartClick
-            ? onCartClick(cart)
-            : setToast(`${cartCount} item(s) in cart`)
-        }
-        aria-label="Cart"
+        onClick={() => {
+          if (onCartClick) {
+            onCartClick(cart);
+          } else {
+            setToast(`${cartCount} item(s) in cart`);
+          }
+        }}
+        aria-label="Open cart"
       >
         🛒
-        {cartCount > 0 && <b>{cartCount}</b>}
+
+        {cartCount > 0 && (
+          <b>{cartCount}</b>
+        )}
       </button>
     </header>
   );
 
-  /* ---------------- PRODUCT DETAIL PAGE ---------------- */
+  /* ---------------- PRODUCT DETAILS PAGE ---------------- */
 
   if (activeId) {
     if (!activeProduct) {
       return (
         <section className="ProductMain">
           {topbar}
+
           <div className="ProductMain__empty">
             Product not found.
+
+            <button
+              type="button"
+              className="ProductMain__btn is-solid"
+              onClick={goBack}
+            >
+              Back to Products
+            </button>
           </div>
         </section>
       );
@@ -592,25 +766,37 @@ export default function ProductMain({
 
     const inStock = activeProduct.stock > 0;
 
+    const galleryImages =
+      activeProduct.images?.length
+        ? activeProduct.images
+        : [FALLBACK_IMAGE];
+
     return (
       <section className="ProductMain">
         {topbar}
 
         <div className="ProductMain__detail">
+
+          {/* PRODUCT IMAGE GALLERY */}
+
           <div className="ProductMain__gallery">
             <div
               className="ProductMain__slider"
               onScroll={(event) => {
-                const width = event.currentTarget.clientWidth;
+                const width =
+                  event.currentTarget.clientWidth;
 
                 if (width > 0) {
                   setImgIndex(
-                    Math.round(event.currentTarget.scrollLeft / width)
+                    Math.round(
+                      event.currentTarget.scrollLeft /
+                        width
+                    )
                   );
                 }
               }}
             >
-              {activeProduct.images?.map((src, index) => (
+              {galleryImages.map((src, index) => (
                 <div
                   className="ProductMain__slide"
                   key={`${activeProduct.id}-${index}`}
@@ -618,30 +804,33 @@ export default function ProductMain({
                   <img
                     src={src || FALLBACK_IMAGE}
                     alt={`${activeProduct.name} ${index + 1}`}
-                    onError={(event) => {
-                      event.currentTarget.onerror = null;
-                      event.currentTarget.src = FALLBACK_IMAGE;
-                    }}
+                    onError={handleImageError}
                   />
                 </div>
               ))}
             </div>
 
             <div className="ProductMain__dots">
-              {activeProduct.images?.map((_, index) => (
+              {galleryImages.map((_, index) => (
                 <span
                   key={index}
-                  className={index === imgIndex ? "on" : ""}
+                  className={
+                    index === imgIndex ? "on" : ""
+                  }
                 />
               ))}
             </div>
+
+            {/* ACTION BUTTONS */}
 
             <div className="ProductMain__actions">
               <button
                 type="button"
                 className="ProductMain__btn is-light"
                 disabled={!inStock}
-                onClick={() => addToCart(activeProduct, qty)}
+                onClick={() =>
+                  addToCart(activeProduct, qty)
+                }
               >
                 🛒 Add to Cart
               </button>
@@ -650,15 +839,21 @@ export default function ProductMain({
                 type="button"
                 className="ProductMain__btn is-solid"
                 disabled={!inStock}
-                onClick={() => buyNow(activeProduct, qty)}
+                onClick={() =>
+                  buyNow(activeProduct, qty)
+                }
               >
                 ⚡ Buy Now
               </button>
             </div>
           </div>
 
+          {/* PRODUCT INFORMATION */}
+
           <div className="ProductMain__info">
-            <p className="ProductMain__brand">SM ENTERPRISE</p>
+            <p className="ProductMain__brand">
+              SM ENTERPRISE
+            </p>
 
             <h1>{activeProduct.name}</h1>
 
@@ -689,13 +884,20 @@ export default function ProductMain({
                 : "Out of stock"}
             </p>
 
+            {/* QUANTITY SELECTOR */}
+
             <div className="ProductMain__qty">
               <span>Quantity</span>
 
               <div>
                 <button
                   type="button"
-                  onClick={() => setQty((value) => Math.max(1, value - 1))}
+                  aria-label="Decrease quantity"
+                  onClick={() =>
+                    setQty((value) =>
+                      Math.max(1, value - 1)
+                    )
+                  }
                   disabled={qty <= 1}
                 >
                   −
@@ -705,9 +907,13 @@ export default function ProductMain({
 
                 <button
                   type="button"
+                  aria-label="Increase quantity"
                   onClick={() =>
                     setQty((value) =>
-                      Math.min(activeProduct.stock, value + 1)
+                      Math.min(
+                        activeProduct.stock,
+                        value + 1
+                      )
                     )
                   }
                   disabled={qty >= activeProduct.stock}
@@ -717,33 +923,43 @@ export default function ProductMain({
               </div>
             </div>
 
+            {/* PRODUCT HIGHLIGHTS */}
+
             <div className="ProductMain__box">
               <h2>Product Highlights</h2>
+
               <ul>
-                {activeProduct.highlights?.map((item, index) => (
-                  <li key={index}>{item}</li>
-                ))}
+                {activeProduct.highlights?.map(
+                  (item, index) => (
+                    <li key={index}>{item}</li>
+                  )
+                )}
               </ul>
             </div>
 
+            {/* PRODUCT DESCRIPTION */}
+
             <div className="ProductMain__box">
               <h2>Product Description</h2>
+
               <p>{activeProduct.description}</p>
             </div>
+
+            {/* PRODUCT SPECIFICATIONS */}
 
             <div className="ProductMain__box">
               <h2>Specifications</h2>
 
               <table>
                 <tbody>
-                  {Object.entries(activeProduct.specs || {}).map(
-                    ([key, value]) => (
-                      <tr key={key}>
-                        <th>{key}</th>
-                        <td>{value}</td>
-                      </tr>
-                    )
-                  )}
+                  {Object.entries(
+                    activeProduct.specs || {}
+                  ).map(([key, value]) => (
+                    <tr key={key}>
+                      <th>{key}</th>
+                      <td>{value}</td>
+                    </tr>
+                  ))}
 
                   <tr>
                     <th>Warranty</th>
@@ -754,6 +970,8 @@ export default function ProductMain({
             </div>
           </div>
         </div>
+
+        {/* SIMILAR PRODUCTS */}
 
         {similarProducts.length > 0 && (
           <div className="ProductMain__similar">
@@ -772,7 +990,10 @@ export default function ProductMain({
         )}
 
         {toast && (
-          <div className="ProductMain__toast">
+          <div
+            className="ProductMain__toast"
+            role="status"
+          >
             {toast}
           </div>
         )}
@@ -787,6 +1008,9 @@ export default function ProductMain({
       {topbar}
 
       <div className="ProductMain__layout">
+
+        {/* CATEGORY FILTER */}
+
         <aside className="ProductMain__filters">
           <h2>Categories</h2>
 
@@ -795,7 +1019,9 @@ export default function ProductMain({
               <button
                 type="button"
                 key={item.slug}
-                className={category === item.slug ? "on" : ""}
+                className={
+                  category === item.slug ? "on" : ""
+                }
                 onClick={() => setCategory(item.slug)}
               >
                 {item.label}
@@ -804,6 +1030,8 @@ export default function ProductMain({
             ))}
           </div>
         </aside>
+
+        {/* PRODUCT RESULTS */}
 
         <div className="ProductMain__results">
           <div className="ProductMain__bar">
@@ -814,13 +1042,26 @@ export default function ProductMain({
 
             <select
               value={sort}
-              onChange={(event) => setSort(event.target.value)}
+              onChange={(event) =>
+                setSort(event.target.value)
+              }
               aria-label="Sort products"
             >
-              <option value="relevance">Sort: Relevance</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="rating">Rating</option>
+              <option value="relevance">
+                Sort: Relevance
+              </option>
+
+              <option value="price-asc">
+                Price: Low to High
+              </option>
+
+              <option value="price-desc">
+                Price: High to Low
+              </option>
+
+              <option value="rating">
+                Rating
+              </option>
             </select>
           </div>
 
@@ -843,7 +1084,10 @@ export default function ProductMain({
       </div>
 
       {toast && (
-        <div className="ProductMain__toast">
+        <div
+          className="ProductMain__toast"
+          role="status"
+        >
           {toast}
         </div>
       )}

@@ -1,428 +1,200 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
-
-/* =========================================
-   SM ENTERPRISES - LUXURY NAVBAR
-   Navy Blue + Gold + Ivory
-========================================= */
-
-:root {
-  --lux-ink: #08162b;
-  --lux-ink-soft: #1d3050;
-
-  --lux-gold: #b8913f;
-  --lux-gold-light: #e2c47e;
-
-  --lux-ivory: #fbf8f2;
-  --lux-white: #ffffff;
-
-  --lux-line: rgba(8, 22, 43, 0.09);
-  --lux-muted: #6b788c;
-
-  --lux-serif: "Cormorant Garamond", Georgia, serif;
-  --lux-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-
-  --lux-ease: cubic-bezier(0.22, 1, 0.36, 1);
+.lux-space,
+.lux-overlay,
+.lux-drawer {
+  --ink: #08162b;
+  --soft: #1d3050;
+  --gold: #b8913f;
+  --gold-light: #e2c47e;
+  --ivory: #fbf8f2;
+  --line: rgba(8, 22, 43, 0.1);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
 }
 
-/* =========================================
-   STICKY WRAPPER
-========================================= */
+.lux-space *,
+.lux-drawer * {
+  box-sizing: border-box;
+}
+
+/* ========== BAR ========== */
 
 .lux-space {
   position: sticky;
   top: 0;
   z-index: 1000;
-
   width: 100%;
   padding: 18px 32px 0;
-
+  box-sizing: border-box;
   pointer-events: none;
-
-  transition: padding 0.4s var(--lux-ease);
+  transition: padding 0.4s var(--ease);
 }
 
 .lux-space.is-scrolled {
   padding-top: 10px;
 }
 
-/* =========================================
-   NAVBAR MAIN BAR
-========================================= */
-
 .lux-bar {
   position: relative;
-
-  width: 100%;
-  max-width: 1480px;
-  height: 88px;
-
-  margin: 0 auto;
-  padding: 0 24px 0 32px;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-
-  pointer-events: auto;
-
-  background: var(--lux-ivory);
-  border: 1px solid var(--lux-line);
+  gap: 22px;
+  max-width: 1480px;
+  height: 88px;
+  margin: 0 auto;
+  padding: 0 20px 0 30px;
+  background: var(--ivory);
+  border: 1px solid var(--line);
   border-radius: 22px;
-
-  font-family: var(--lux-sans);
-
-  box-shadow: 0 10px 30px rgba(8, 22, 43, 0.06);
-
-  transition:
-    height 0.4s var(--lux-ease),
-    box-shadow 0.4s ease,
-    background 0.4s ease,
-    border-color 0.4s ease;
+  box-shadow: 0 10px 30px rgba(8, 22, 43, 0.08);
+  pointer-events: auto;
+  transition: height 0.4s var(--ease), box-shadow 0.4s;
 }
-
-/* Gold top accent */
 
 .lux-bar::before {
   content: "";
-
   position: absolute;
   top: -1px;
   left: 50%;
-
-  width: 120px;
+  width: 140px;
   height: 2px;
-
   transform: translateX(-50%);
-
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--lux-gold),
-    transparent
-  );
-
-  transition: width 0.6s var(--lux-ease);
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
-
-.lux-bar:hover::before {
-  width: 260px;
-}
-
-/* Scrolled glass effect */
 
 .is-scrolled .lux-bar {
   height: 74px;
-
-  background: rgba(251, 248, 242, 0.88);
-
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-
-  box-shadow: 0 18px 45px rgba(8, 22, 43, 0.12);
+  background: rgba(251, 248, 242, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 18px 45px rgba(8, 22, 43, 0.14);
 }
 
-/* =========================================
-   BRAND / LOGO
-========================================= */
-
 .lux-brand {
-  flex-shrink: 0;
-
   display: flex;
-  align-items: center;
-
-  text-decoration: none;
+  min-width: 0;
 }
 
 .lux-brand img {
   display: block;
-
-  height: 62px;
   width: auto;
+  height: 60px;
   max-width: 170px;
-
   object-fit: contain;
-
-  transition:
-    transform 0.4s var(--lux-ease),
-    height 0.4s var(--lux-ease);
 }
-
-.is-scrolled .lux-brand img {
-  height: 54px;
-}
-
-.lux-brand:hover img {
-  transform: scale(1.05);
-}
-
-/* =========================================
-   DESKTOP NAVIGATION
-========================================= */
 
 .lux-nav {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-
   display: flex;
-  align-items: center;
+  flex: 1;
   justify-content: center;
-
+  align-self: stretch;
   gap: clamp(12px, 1.5vw, 26px);
 }
 
-/* Individual links */
-
 .lux-link {
   position: relative;
-
-  height: 100%;
-  padding: 0;
-
   display: inline-flex;
   align-items: center;
-
-  border: 0;
-  background: none;
-
-  color: var(--lux-ink-soft);
-
-  font-family: var(--lux-sans);
-  font-size: 14px;
+  color: var(--soft);
+  font-size: 16px;
   font-weight: 600;
-  letter-spacing: 0.1px;
-
   white-space: nowrap;
   text-decoration: none;
-
-  transition: color 0.3s ease;
 }
-
-/* Animated gold underline */
 
 .lux-link::after {
   content: "";
-
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: calc(50% - 22px);
-
-  width: 100%;
   height: 2px;
-
-  background: linear-gradient(
-    90deg,
-    var(--lux-gold),
-    var(--lux-gold-light)
-  );
-
-  transform: translateX(-50%) scaleX(0);
-  transform-origin: center;
-
-  transition: transform 0.4s var(--lux-ease);
-}
-
-/* Hover and active state */
-
-.lux-link:hover,
-.lux-link.is-active {
-  color: var(--lux-ink);
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transform: scaleX(0);
+  transition: transform 0.4s var(--ease);
 }
 
 .lux-link:hover::after,
 .lux-link.is-active::after {
-  transform: translateX(-50%) scaleX(1);
+  transform: scaleX(1);
 }
 
-/* =========================================
-   BOOK SERVICE CTA
-========================================= */
+.lux-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+}
 
 .lux-cta {
-  position: relative;
-  overflow: hidden;
-
-  flex-shrink: 0;
-
-  height: 54px;
-  padding: 0 24px;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-
-  background: var(--lux-ink);
-  color: var(--lux-white);
-
+  gap: 10px;
+  height: 52px;
+  padding: 0 22px;
   border-radius: 14px;
-
-  font-family: var(--lux-sans);
+  background: var(--ink);
+  color: #fff;
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.2px;
-
-  text-decoration: none;
   white-space: nowrap;
-
+  text-decoration: none;
   box-shadow: 0 10px 24px rgba(8, 22, 43, 0.22);
-
-  transition:
-    transform 0.35s var(--lux-ease),
-    box-shadow 0.35s ease;
+  transition: background 0.3s, color 0.3s, transform 0.3s;
 }
-
-/* Gold background animation */
-
-.lux-cta::before {
-  content: "";
-
-  position: absolute;
-  inset: 0;
-
-  background: linear-gradient(
-    120deg,
-    var(--lux-gold),
-    var(--lux-gold-light)
-  );
-
-  transform: translateX(-101%);
-
-  transition: transform 0.5s var(--lux-ease);
-}
-
-.lux-cta span,
-.lux-cta svg {
-  position: relative;
-  z-index: 1;
-
-  transition:
-    color 0.3s ease,
-    transform 0.4s var(--lux-ease);
-}
-
-.lux-cta:hover {
-  transform: translateY(-2px);
-
-  box-shadow: 0 16px 32px rgba(184, 145, 63, 0.35);
-}
-
-.lux-cta:hover::before {
-  transform: translateX(0);
-}
-
-.lux-cta:hover span,
-.lux-cta:hover svg {
-  color: var(--lux-ink);
-}
-
-.lux-cta:hover svg {
-  transform: translateX(5px);
-}
-
-/* =========================================
-   MOBILE MENU BUTTON
-========================================= */
 
 .lux-toggle {
   display: none;
-
-  width: 54px;
-  height: 54px;
-
-  flex-shrink: 0;
-
-  align-items: center;
-  justify-content: center;
-
-  background: var(--lux-ink);
-  color: var(--lux-gold-light);
-
-  border: 0;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(184, 145, 63, 0.45);
   border-radius: 14px;
-
+  background: #fff;
+  color: var(--ink);
   cursor: pointer;
-
-  transition:
-    transform 0.3s var(--lux-ease),
-    background 0.3s ease,
-    color 0.3s ease;
 }
 
-.lux-toggle:hover {
-  background: var(--lux-gold);
-  color: var(--lux-white);
-}
-
-.lux-toggle:active {
-  transform: scale(0.92);
-}
-
-/* =========================================
-   MOBILE OVERLAY
-========================================= */
+/* ========== OVERLAY AND DRAWER ========== */
 
 .lux-overlay {
   position: fixed;
   inset: 0;
-
   z-index: 1001;
-
   background: rgba(8, 22, 43, 0.6);
-
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
-
   opacity: 0;
   visibility: hidden;
-  pointer-events: none;
-
-  transition:
-    opacity 0.4s ease,
-    visibility 0.4s;
+  transition: opacity 0.35s, visibility 0.35s;
 }
 
 .lux-overlay.show {
   opacity: 1;
   visibility: visible;
-  pointer-events: auto;
 }
-
-/* =========================================
-   MOBILE DRAWER
-========================================= */
 
 .lux-drawer {
   position: fixed;
-
+  top: 10px;
+  right: 10px;
+  bottom: 10px;
   z-index: 1002;
-
-  top: 0;
-  right: 0;
-
-  width: min(440px, 100%);
-  height: 100vh;
-  height: 100dvh;
-
   display: flex;
   flex-direction: column;
-
+  width: min(420px, calc(100% - 20px));
   overflow: hidden;
-
-  background: var(--lux-ink);
-  color: var(--lux-white);
-
-  font-family: var(--lux-sans);
-
-  transform: translateX(102%);
+  border: 1px solid rgba(184, 145, 63, 0.3);
+  border-radius: 26px;
+  background: var(--ivory);
+  box-shadow: 0 30px 70px rgba(8, 22, 43, 0.35);
+  transform: translateX(calc(100% + 20px));
   visibility: hidden;
-
-  transition:
-    transform 0.6s var(--lux-ease),
-    visibility 0.6s;
+  transition: transform 0.5s var(--ease), visibility 0.5s;
 }
 
 .lux-drawer.open {
@@ -430,494 +202,263 @@
   visibility: visible;
 }
 
-/* Gold glow decoration */
-
-.lux-drawer::before {
-  content: "";
-
-  position: absolute;
-
-  top: -120px;
-  right: -120px;
-
-  width: 340px;
-  height: 340px;
-
-  border-radius: 50%;
-
-  background: radial-gradient(
-    circle,
-    rgba(226, 196, 126, 0.22),
-    transparent 70%
-  );
-
-  pointer-events: none;
-}
-
-/* =========================================
-   DRAWER HEADER
-========================================= */
-
 .lux-drawer__top {
-  position: relative;
-
-  flex-shrink: 0;
-
-  min-height: 92px;
-  padding: 0 24px;
-
   display: flex;
-  align-items: center;
   justify-content: space-between;
-
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  align-items: center;
+  flex-shrink: 0;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
 }
-
-/* Mobile logo */
 
 .lux-drawer__top img {
-  height: 56px;
   width: auto;
+  height: 52px;
   max-width: 160px;
-
-  padding: 6px 12px;
-
   object-fit: contain;
-
-  background: var(--lux-ivory);
-  border-radius: 12px;
 }
-
-/* Close button */
 
 .lux-drawer__top button {
-  width: 50px;
-  height: 50px;
-
   display: grid;
   place-items: center;
-
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-
-  background: transparent;
-  color: var(--lux-white);
-
+  background: var(--ink);
+  color: var(--gold-light);
   cursor: pointer;
-
-  transition:
-    transform 0.4s var(--lux-ease),
-    background 0.3s ease,
-    color 0.3s ease;
 }
-
-.lux-drawer__top button:hover {
-  background: var(--lux-gold);
-  border-color: var(--lux-gold);
-
-  color: var(--lux-ink);
-
-  transform: rotate(90deg);
-}
-
-/* =========================================
-   MOBILE NAVIGATION BODY
-========================================= */
 
 .lux-drawer__body {
-  position: relative;
-
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
   flex: 1;
-
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-
-  padding: 14px 28px;
-
-  scrollbar-width: thin;
-  scrollbar-color: var(--lux-gold) transparent;
+  padding: 16px;
 }
-
-.lux-drawer__body::-webkit-scrollbar {
-  width: 5px;
-}
-
-.lux-drawer__body::-webkit-scrollbar-thumb {
-  background: var(--lux-gold);
-  border-radius: 10px;
-}
-
-/* Mobile navigation links */
 
 .lux-m-link {
-  width: 100%;
-  min-height: 66px;
-
-  padding: 0;
-
   display: flex;
   align-items: center;
-  gap: 18px;
-
-  background: none;
-
-  border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-
-  color: rgba(255, 255, 255, 0.92);
-
-  text-align: left;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
   text-decoration: none;
-
-  cursor: pointer;
-
-  opacity: 0;
-  transform: translateX(28px);
-
-  transition:
-    color 0.3s ease,
-    padding 0.4s var(--lux-ease);
 }
 
-/* Numbering */
-
-.lux-m-link em {
-  min-width: 28px;
-
-  color: var(--lux-gold-light);
-
-  font-family: var(--lux-sans);
-  font-size: 13px;
-  font-style: normal;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+.lux-m-link i {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #f6efdf;
+  color: #8a6a24;
 }
-
-/* Mobile link text */
 
 .lux-m-link span {
   flex: 1;
-
-  font-family: var(--lux-serif);
-  font-size: 34px;
-  font-weight: 600;
-  line-height: 1;
+  font-size: 16px;
+  font-weight: 700;
 }
 
-/* Arrow icon */
-
-.lux-m-link svg {
-  flex-shrink: 0;
-
-  color: var(--lux-gold-light);
-  opacity: 0.55;
-
-  transition:
-    transform 0.4s var(--lux-ease),
-    opacity 0.3s ease;
+.lux-m-link > svg {
+  color: var(--gold);
 }
 
-/* Active and hover links */
-
-.lux-m-link:hover,
 .lux-m-link.is-active {
-  color: var(--lux-gold-light);
-  padding-left: 8px;
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 
-.lux-m-link:hover svg {
-  opacity: 1;
-  transform: translate(3px, -3px);
+.lux-m-link.is-active i {
+  background: linear-gradient(120deg, var(--gold), var(--gold-light));
+  color: var(--ink);
 }
-
-/* =========================================
-   MOBILE MENU ENTRANCE ANIMATION
-========================================= */
 
 .lux-drawer.open .lux-m-link {
-  animation: luxSlideIn 0.6s var(--lux-ease) forwards;
-
-  animation-delay: calc(
-    0.12s + var(--i, 0) * 0.06s
-  );
+  animation: luxIn 0.5s var(--ease) backwards;
+  animation-delay: calc(0.08s + var(--i) * 0.045s);
 }
 
-@keyframes luxSlideIn {
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+@keyframes luxIn {
+  from { opacity: 0; transform: translateX(24px); }
 }
-
-/* =========================================
-   MOBILE DRAWER FOOTER
-========================================= */
 
 .lux-drawer__foot {
-  position: relative;
-
   flex-shrink: 0;
-
-  padding: 18px 28px 26px;
-
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
 }
-
-/* Mobile CTA */
 
 .lux-m-cta {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
-
-  padding: 20px 24px;
-
-  background: linear-gradient(
-    120deg,
-    var(--lux-gold),
-    var(--lux-gold-light)
-  );
-
-  color: var(--lux-ink);
-
+  padding: 14px 18px;
   border-radius: 18px;
-
+  background: linear-gradient(120deg, #08162b, #1d3050);
+  color: #fff;
   text-decoration: none;
+}
 
-  font-family: var(--lux-serif);
+.lux-m-cta > svg {
+  flex-shrink: 0;
+  color: var(--gold-light);
+}
+
+.lux-m-cta span {
+  flex: 1;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: 26px;
   font-weight: 700;
   line-height: 1.1;
-
-  box-shadow: 0 14px 34px rgba(184, 145, 63, 0.3);
-
-  transition: transform 0.35s var(--lux-ease);
 }
-
-.lux-m-cta:active {
-  transform: scale(0.97);
-}
-
-/* CTA small text */
 
 .lux-m-cta small {
   display: block;
-
-  margin-bottom: 6px;
-
-  font-family: var(--lux-sans);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-
-  opacity: 0.75;
-}
-
-/* CTA arrow */
-
-.lux-m-cta svg {
-  flex-shrink: 0;
-
-  transition: transform 0.4s var(--lux-ease);
-}
-
-.lux-m-cta:hover svg {
-  transform: translateX(6px);
-}
-
-/* Footer tagline */
-
-.lux-drawer__tag {
-  margin: 18px 0 0;
-
-  text-align: center;
-
-  color: rgba(255, 255, 255, 0.5);
-
+  color: var(--gold-light);
+  font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 2.2px;
+}
+
+.lux-drawer__foot p {
+  margin: 10px 0 0;
+  color: #5c687a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-align: center;
   text-transform: uppercase;
 }
 
-/* =========================================
-   TABLET RESPONSIVE
-========================================= */
+/* ========== HOVER AND FOCUS ========== */
 
-@media (max-width: 1100px) {
-  .lux-space {
-    padding: 14px 20px 0;
+@media (hover: hover) {
+  .lux-cta:hover {
+    background: var(--gold-light);
+    color: var(--ink);
+    transform: translateY(-2px);
   }
+}
 
-  .lux-space.is-scrolled {
-    padding-top: 8px;
+.lux-space a:focus-visible,
+.lux-space button:focus-visible,
+.lux-drawer a:focus-visible,
+.lux-drawer button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* ========== TABLET AND MOBILE ========== */
+
+@media (max-width: 1180px) {
+  .lux-space {
+    padding: 12px 18px 0;
   }
 
   .lux-bar {
-    height: 78px;
-    padding: 0 12px 0 22px;
-    border-radius: 20px;
+    height: 76px;
+    padding: 0 14px 0 20px;
   }
 
   .is-scrolled .lux-bar {
-    height: 70px;
+    height: 68px;
   }
 
-  /* Hide desktop navigation */
-
-  .lux-nav,
-  .lux-bar > .lux-cta {
+  .lux-nav {
     display: none;
   }
 
-  /* Show mobile toggle */
-
   .lux-toggle {
-    display: inline-flex;
+    display: grid;
+  }
+
+  .lux-cta {
+    height: 46px;
+    background: linear-gradient(120deg, var(--gold), var(--gold-light));
+    color: var(--ink);
   }
 }
 
-/* =========================================
-   MOBILE RESPONSIVE
-========================================= */
+/* Tablet menu: two columns */
+@media (min-width: 601px) and (max-width: 1180px) {
+  .lux-drawer {
+    width: min(600px, calc(100% - 20px));
+  }
+
+  .lux-drawer__body {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
 
 @media (max-width: 600px) {
   .lux-space {
-    padding: 10px 12px 0;
-  }
-
-  .lux-space.is-scrolled {
-    padding-top: 6px;
+    padding: 8px 8px 0;
   }
 
   .lux-bar {
-    height: 70px;
-
-    padding: 0 10px 0 16px;
-
+    gap: 8px;
+    height: 68px;
+    padding: 0 8px 0 12px;
     border-radius: 18px;
-    gap: 10px;
   }
 
   .is-scrolled .lux-bar {
-    height: 64px;
+    height: 62px;
   }
 
   .lux-brand img {
-    height: 50px;
-    max-width: 150px;
+    height: 46px;
+    max-width: 130px;
   }
 
-  .is-scrolled .lux-brand img {
-    height: 46px;
+  .lux-actions {
+    gap: 7px;
+  }
+
+  .lux-cta {
+    gap: 6px;
+    height: 44px;
+    padding: 0 13px;
+    font-size: 13px;
   }
 
   .lux-toggle {
-    width: 48px;
-    height: 48px;
-  }
-
-  .lux-drawer {
-    width: 100%;
-  }
-
-  .lux-drawer__top {
-    min-height: 82px;
-    padding: 0 18px;
-  }
-
-  .lux-drawer__top img {
-    height: 52px;
-    max-width: 145px;
-  }
-
-  .lux-drawer__body {
-    padding: 12px 22px;
-  }
-
-  .lux-m-link {
-    min-height: 62px;
-    gap: 14px;
-  }
-
-  .lux-m-link span {
-    font-size: 31px;
-  }
-
-  .lux-drawer__foot {
-    padding: 16px 20px 22px;
-  }
-
-  .lux-m-cta {
-    padding: 18px 20px;
-    font-size: 24px;
+    width: 44px;
+    height: 44px;
   }
 }
 
-/* =========================================
-   SMALL MOBILE DEVICES
-========================================= */
-
-@media (max-width: 380px) {
-  .lux-space {
-    padding-left: 8px;
-    padding-right: 8px;
-  }
-
-  .lux-bar {
-    padding-left: 12px;
-    padding-right: 8px;
+@media (max-width: 360px) {
+  .lux-cta svg {
+    display: none;
   }
 
   .lux-brand img {
-    max-width: 135px;
-  }
-
-  .lux-drawer__body {
-    padding-left: 18px;
-    padding-right: 18px;
-  }
-
-  .lux-m-link span {
-    font-size: 28px;
-  }
-
-  .lux-m-cta {
-    font-size: 22px;
-    padding: 17px;
-  }
-
-  .lux-drawer__foot {
-    padding-left: 16px;
-    padding-right: 16px;
+    max-width: 100px;
   }
 }
-
-/* =========================================
-   ACCESSIBILITY
-========================================= */
-
-.lux-link:focus-visible,
-.lux-cta:focus-visible,
-.lux-toggle:focus-visible,
-.lux-m-link:focus-visible,
-.lux-drawer__top button:focus-visible,
-.lux-m-cta:focus-visible {
-  outline: 2px solid var(--lux-gold);
-  outline-offset: 4px;
-}
-
-/* Reduced motion preference */
 
 @media (prefers-reduced-motion: reduce) {
-  .lux-bar *,
+  .lux-space *,
+  .lux-overlay,
   .lux-drawer,
-  .lux-drawer *,
-  .lux-overlay {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-delay: 0s !important;
+  .lux-drawer * {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -1,5 +1,5 @@
 import React from 'react'
-import ContactMain from '../../../component/ContactMain/ContactMain'
+import ContactMain from '../../component/ContactMain/ContactMain'
 
 const Contacts = () => {
   return (

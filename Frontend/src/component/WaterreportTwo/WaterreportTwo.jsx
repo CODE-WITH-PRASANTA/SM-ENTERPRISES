@@ -1,17 +1,9 @@
-
 import React, { useMemo, useState } from "react";
 import {
-  Droplets,
   Search,
-  MapPin,
-  Activity,
   ShieldCheck,
-  AlertTriangle,
-  FlaskConical,
   ChevronDown,
   ChevronUp,
-  Waves,
-  Info,
   Filter,
   RefreshCw,
 } from "lucide-react";
@@ -410,22 +402,120 @@ const districts = [
   },
 ];
 
-const regions = [
-  "All Regions",
-  "Northern Odisha",
-  "Central Odisha",
-  "Central Coastal Odisha",
-  "Coastal Odisha",
-  "Northern Coastal Odisha",
-  "Western Odisha",
-  "Southern Odisha",
-  "Southern Coastal Odisha",
-  "Southern Inland Odisha",
-  "Inland Odisha",
-  "Western Coastal Odisha",
-];
+const regions = [...new Set(districts.map((item) => item.region))].sort();
+
+const totalSamples = districts.reduce((sum, item) => sum + item.samples, 0);
+const totalHardSamples = districts.reduce((sum, item) => sum + item.hard, 0);
 
 const formatNumber = (value) => value.toLocaleString("en-IN");
+
+const riskInfo = {
+  High: { label: "Higher concern", className: "wr-risk-high" },
+  Check: { label: "Test source", className: "wr-risk-check" },
+  Normal: { label: "No listed hotspot", className: "wr-risk-normal" },
+};
+
+const treatments = [
+  {
+    band: "wr-band-green",
+    title: "UV Purifier",
+    subtitle: "Microbial disinfection",
+    text: "Helps inactivate microorganisms. It does not remove dissolved salts, TDS, hardness or chemical contaminants.",
+  },
+  {
+    band: "wr-band-blue",
+    title: "UF Purifier",
+    subtitle: "Physical filtration",
+    text: "Helps remove suspended particles and certain microorganisms. It does not remove dissolved salts or reduce TDS.",
+  },
+  {
+    band: "wr-band-yellow",
+    title: "RO Purifier",
+    subtitle: "Dissolved contaminants",
+    text: "Can reduce dissolved salts and several chemical contaminants. Consider it when water testing indicates a need.",
+  },
+  {
+    band: "wr-band-red",
+    title: "Iron / Fluoride Treatment",
+    subtitle: "Targeted filtration",
+    text: "Requires suitable certified media or treatment technology selected for the contaminant and its measured concentration.",
+  },
+];
+
+function DistrictCard({ district, isExpanded, onToggle }) {
+  const risk = riskInfo[district.risk];
+  const panelId = `wr-panel-${district.name}`;
+
+  return (
+    <article className="wr-district-card">
+      <div className="wr-district-card-top">
+        <div>
+          <span className="wr-district-region">{district.region}</span>
+          <h3>{district.name}</h3>
+        </div>
+        <span className={`wr-risk-badge ${risk.className}`}>{risk.label}</span>
+      </div>
+
+      <div className="wr-district-stats">
+        <div>
+          <span>CGWB samples</span>
+          <strong>{district.samples}</strong>
+        </div>
+        <div>
+          <span>Hardness above 600</span>
+          <strong>
+            {district.hard} ({district.hardPercent}%)
+          </strong>
+        </div>
+      </div>
+
+      <div className="wr-district-short-info">
+        <p>
+          <strong>Water source:</strong> {district.source}
+        </p>
+        <p>
+          <strong>Water quality:</strong> {district.tdsNote}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className="wr-district-expand"
+        onClick={onToggle}
+        aria-expanded={isExpanded}
+        aria-controls={panelId}
+      >
+        {isExpanded ? "Hide full details" : "View full water details"}
+        {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+      </button>
+
+      {isExpanded && (
+        <div className="wr-district-details" id={panelId}>
+          <div>
+            <span>Documented locations</span>
+            <p>{district.hotspot}</p>
+          </div>
+          <div>
+            <span>Chloride information</span>
+            <p>{district.chloride}</p>
+          </div>
+          <div>
+            <span>Recommended testing and treatment</span>
+            <p>{district.needs}</p>
+          </div>
+          <div>
+            <span>Hardness result</span>
+            <p>
+              {district.hard} out of {district.samples} samples exceeded 600
+              mg/L hardness. This is a sample result, not a statement about
+              every household in the district.
+            </p>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
 
 function WaterreportTwo() {
   const [search, setSearch] = useState("");
@@ -434,34 +524,31 @@ function WaterreportTwo() {
   const [expanded, setExpanded] = useState(null);
   const [sortBy, setSortBy] = useState("name");
 
-  const totalSamples = districts.reduce((sum, item) => sum + item.samples, 0);
-  const totalHardSamples = districts.reduce((sum, item) => sum + item.hard, 0);
-
   const filteredDistricts = useMemo(() => {
-    let result = districts.filter((district) => {
-      const matchesSearch =
-        district.name.toLowerCase().includes(search.toLowerCase()) ||
-        district.hotspot.toLowerCase().includes(search.toLowerCase()) ||
-        district.region.toLowerCase().includes(search.toLowerCase());
+    const term = search.trim().toLowerCase();
+
+    const result = districts.filter((district) => {
+      const matchesSearch = [
+        district.name,
+        district.region,
+        district.hotspot,
+        district.tdsNote,
+        district.chloride,
+      ].some((value) => value.toLowerCase().includes(term));
 
       const matchesRegion =
         region === "All Regions" || district.region === region;
 
-      const matchesRisk =
-        riskFilter === "All" || district.risk === riskFilter;
+      const matchesRisk = riskFilter === "All" || district.risk === riskFilter;
 
       return matchesSearch && matchesRegion && matchesRisk;
     });
 
-    if (sortBy === "samples") {
-      result = [...result].sort((a, b) => b.samples - a.samples);
-    } else if (sortBy === "hardness") {
-      result = [...result].sort((a, b) => b.hardPercent - a.hardPercent);
-    } else {
-      result = [...result].sort((a, b) => a.name.localeCompare(b.name));
-    }
-
-    return result;
+    return result.sort((a, b) => {
+      if (sortBy === "samples") return b.samples - a.samples;
+      if (sortBy === "hardness") return b.hardPercent - a.hardPercent;
+      return a.name.localeCompare(b.name);
+    });
   }, [search, region, riskFilter, sortBy]);
 
   const resetFilters = () => {
@@ -477,144 +564,16 @@ function WaterreportTwo() {
       {/* HERO */}
       <section className="wr-hero">
         <div className="wr-container">
-          <div className="wr-breadcrumb">
-            <a href="/">Home</a>
-            <span>/</span>
-            <span>Odisha Water Report</span>
-          </div>
-
-          <div className="wr-hero-content">
-            <span className="wr-eyebrow">
-              ODISHA GROUNDWATER QUALITY REPORT
-            </span>
-
-            <h1>
-              Odisha Water Quality Report
-              <br className="wr-desktop-break" />
-              Across All 30 Districts
-            </h1>
-
-            <p>
-              District-wise groundwater information covering sample counts,
-              hardness, salinity indicators, chloride and water treatment
-              considerations, based on the Central Ground Water Board's
-              Odisha Groundwater Quality Year Book 2022–2023.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* SUMMARY */}
-      <section className="wr-summary-section">
-        <div className="wr-container">
-          <div className="wr-summary-grid">
-            <article className="wr-summary-card">
-              <div className="wr-summary-icon">
-                <MapPin size={27} />
-              </div>
-              <p className="wr-summary-title">Districts covered</p>
-              <h2>30</h2>
-              <p className="wr-summary-description">
-                All districts of Odisha included in the CGWB report.
-              </p>
-            </article>
-
-            <article className="wr-summary-card">
-              <div className="wr-summary-icon">
-                <FlaskConical size={27} />
-              </div>
-              <p className="wr-summary-title">Groundwater samples</p>
-              <h2>{formatNumber(totalSamples)}</h2>
-              <p className="wr-summary-description">
-                Samples collected in April 2022 under the National
-                Hydrograph Stations programme.
-              </p>
-            </article>
-
-            <article className="wr-summary-card">
-              <div className="wr-summary-icon">
-                <Activity size={27} />
-              </div>
-              <p className="wr-summary-title">Statewide median TDS</p>
-              <h2>313.5</h2>
-              <p className="wr-summary-description">
-                mg/L. Reported statewide range: 21–1,716 mg/L.
-              </p>
-            </article>
-
-            <article className="wr-summary-card">
-              <div className="wr-summary-icon">
-                <Waves size={27} />
-              </div>
-              <p className="wr-summary-title">Hardness above 600 mg/L</p>
-              <h2>{totalHardSamples}</h2>
-              <p className="wr-summary-description">
-                Samples exceeding the 600 mg/L hardness level across the
-                district sample set.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* STATEWIDE WATER PROFILE */}
-      <section className="wr-tds-section">
-        <div className="wr-container">
-          <div className="wr-section-heading">
-            <span className="wr-eyebrow">STATEWIDE WATER PROFILE</span>
-            <h2>Groundwater Quality Indicators in Odisha</h2>
-            <p>
-              These are measured statewide values from the CGWB 2022–23
-              report. They are not individual district averages.
-            </p>
-          </div>
-
-          <div className="wr-tds-grid">
-            <article className="wr-tds-card wr-band-blue">
-              <h3>TDS</h3>
-              <h4>21–1,716 mg/L</h4>
-              <p>
-                Statewide median: 313.5 mg/L. The highest reported TDS
-                sample was from Tanganapally in Ganjam.
-              </p>
-            </article>
-
-            <article className="wr-tds-card wr-band-green">
-              <h3>Total Hardness</h3>
-              <h4>11–1,235 mg/L</h4>
-              <p>
-                Statewide median: 203.5 mg/L as CaCO₃. Hardness varies
-                significantly between individual groundwater sources.
-              </p>
-            </article>
-
-            <article className="wr-tds-card wr-band-yellow">
-              <h3>Chloride</h3>
-              <h4>2–657 mg/L</h4>
-              <p>
-                Statewide average: 52 mg/L. Higher concentrations were
-                recorded at selected coastal and inland sample locations.
-              </p>
-            </article>
-
-            <article className="wr-tds-card wr-band-red">
-              <h3>Fluoride</h3>
-              <h4>Up to 4.7 mg/L</h4>
-              <p>
-                Fluoride above 1 mg/L was recorded at multiple sample
-                locations. Test the actual source before choosing treatment.
-              </p>
-            </article>
-          </div>
-
-          <div className="wr-note">
-            <Info size={21} />
-            <p>
-              <strong>Important:</strong> Chloride (Cl⁻) is not the same as
-              residual chlorine used for disinfection. The CGWB report
-              provides chloride measurements, not district-wise residual
-              chlorine readings.
-            </p>
+          <span className="wr-eyebrow">ODISHA WATER REPORT</span>
+          <h1>Know Your Water Before You Choose a Purifier</h1>
+          <p>
+            Explore district-wise groundwater results from the CGWB 2022–2023
+            report and find out what to test at your own water source.
+          </p>
+          <div className="wr-hero-stats">
+            <span>{districts.length} districts</span>
+            <span>{formatNumber(totalSamples)} samples</span>
+            <span>{totalHardSamples} above hardness limit</span>
           </div>
         </div>
       </section>
@@ -623,16 +582,17 @@ function WaterreportTwo() {
       <section className="wr-summary-section wr-district-section">
         <div className="wr-container">
           <div className="wr-section-heading">
-            <span className="wr-eyebrow">30 DISTRICTS • DISTRICT-WISE DATA</span>
+            <span className="wr-eyebrow">
+              {districts.length} DISTRICTS • DISTRICT-WISE DATA
+            </span>
             <h2>Explore Water Quality by District</h2>
             <p>
-              Search any Odisha district to view its groundwater sample
-              count, measured hardness exceedances, documented water-quality
-              locations and practical treatment considerations.
+              Search any Odisha district to view its groundwater sample count,
+              measured hardness exceedances, documented water-quality locations
+              and practical treatment considerations.
             </p>
           </div>
 
-          {/* FILTERS */}
           <div className="wr-district-filters">
             <div className="wr-search-box">
               <Search size={19} />
@@ -653,13 +613,11 @@ function WaterreportTwo() {
                 aria-label="Filter by region"
               >
                 <option value="All Regions">All Regions</option>
-                {[...new Set(districts.map((item) => item.region))]
-                  .sort()
-                  .map((item) => (
-                    <option value={item} key={item}>
-                      {item}
-                    </option>
-                  ))}
+                {regions.map((item) => (
+                  <option value={item} key={item}>
+                    {item}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -698,113 +656,24 @@ function WaterreportTwo() {
             </button>
           </div>
 
-          <div className="wr-results-count">
-            Showing <strong>{filteredDistricts.length}</strong> of 30 districts
+          <div className="wr-results-count" role="status">
+            Showing <strong>{filteredDistricts.length}</strong> of{" "}
+            {districts.length} districts
           </div>
 
-          {/* DISTRICT CARDS */}
           <div className="wr-district-grid">
-            {filteredDistricts.map((district) => {
-              const isExpanded = expanded === district.name;
-
-              return (
-                <article
-                  className="wr-district-card"
-                  key={district.name}
-                >
-                  <div className="wr-district-card-top">
-                    <div>
-                      <span className="wr-district-region">
-                        {district.region}
-                      </span>
-                      <h3>{district.name}</h3>
-                    </div>
-
-                    <span
-                      className={`wr-risk-badge ${
-                        district.risk === "High"
-                          ? "wr-risk-high"
-                          : district.risk === "Check"
-                          ? "wr-risk-check"
-                          : "wr-risk-normal"
-                      }`}
-                    >
-                      {district.risk === "High"
-                        ? "Higher concern"
-                        : district.risk === "Check"
-                        ? "Test source"
-                        : "No listed hotspot"}
-                    </span>
-                  </div>
-
-                  <div className="wr-district-stats">
-                    <div>
-                      <span>CGWB samples</span>
-                      <strong>{district.samples}</strong>
-                    </div>
-                    <div>
-                      <span>Hardness above 600</span>
-                      <strong>
-                        {district.hard} ({district.hardPercent}%)
-                      </strong>
-                    </div>
-                  </div>
-
-                  <div className="wr-district-short-info">
-                    <p>
-                      <strong>Water source:</strong> {district.source}
-                    </p>
-                    <p>
-                      <strong>Water quality:</strong> {district.tdsNote}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="wr-district-expand"
-                    onClick={() =>
-                      setExpanded(isExpanded ? null : district.name)
-                    }
-                    aria-expanded={isExpanded}
-                  >
-                    {isExpanded ? "Hide full details" : "View full water details"}
-                    {isExpanded ? (
-                      <ChevronUp size={18} />
-                    ) : (
-                      <ChevronDown size={18} />
-                    )}
-                  </button>
-
-                  {isExpanded && (
-                    <div className="wr-district-details">
-                      <div>
-                        <span>Documented locations</span>
-                        <p>{district.hotspot}</p>
-                      </div>
-
-                      <div>
-                        <span>Chloride information</span>
-                        <p>{district.chloride}</p>
-                      </div>
-
-                      <div>
-                        <span>Recommended testing and treatment</span>
-                        <p>{district.needs}</p>
-                      </div>
-
-                      <div>
-                        <span>Hardness result</span>
-                        <p>
-                          {district.hard} out of {district.samples} samples
-                          exceeded 600 mg/L hardness. This is a sample result,
-                          not a statement about every household in the district.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
+            {filteredDistricts.map((district) => (
+              <DistrictCard
+                key={district.name}
+                district={district}
+                isExpanded={expanded === district.name}
+                onToggle={() =>
+                  setExpanded(
+                    expanded === district.name ? null : district.name
+                  )
+                }
+              />
+            ))}
           </div>
 
           {filteredDistricts.length === 0 && (
@@ -834,49 +703,24 @@ function WaterreportTwo() {
           </div>
 
           <div className="wr-tds-grid">
-            <article className="wr-tds-card wr-band-green">
-              <h3>UV Purifier</h3>
-              <h4>Microbial disinfection</h4>
-              <p>
-                Helps inactivate microorganisms. It does not remove dissolved
-                salts, TDS, hardness or chemical contaminants.
-              </p>
-            </article>
-
-            <article className="wr-tds-card wr-band-blue">
-              <h3>UF Purifier</h3>
-              <h4>Physical filtration</h4>
-              <p>
-                Helps remove suspended particles and certain microorganisms.
-                It does not remove dissolved salts or reduce TDS.
-              </p>
-            </article>
-
-            <article className="wr-tds-card wr-band-yellow">
-              <h3>RO Purifier</h3>
-              <h4>Dissolved contaminants</h4>
-              <p>
-                Can reduce dissolved salts and several chemical contaminants.
-                Consider it when water testing indicates a need.
-              </p>
-            </article>
-
-            <article className="wr-tds-card wr-band-red">
-              <h3>Iron / Fluoride Treatment</h3>
-              <h4>Targeted filtration</h4>
-              <p>
-                Requires suitable certified media or treatment technology
-                selected for the contaminant and its measured concentration.
-              </p>
-            </article>
+            {treatments.map((item) => (
+              <article
+                className={`wr-tds-card ${item.band}`}
+                key={item.title}
+              >
+                <h3>{item.title}</h3>
+                <h4>{item.subtitle}</h4>
+                <p>{item.text}</p>
+              </article>
+            ))}
           </div>
 
           <div className="wr-note">
             <ShieldCheck size={21} />
             <p>
               Always test TDS, hardness, pH, iron, fluoride, nitrate and
-              microbiological quality as appropriate. A water purifier is
-              not a substitute for testing or safe water storage.
+              microbiological quality as appropriate. A water purifier is not a
+              substitute for testing or safe water storage.
             </p>
           </div>
         </div>
@@ -899,35 +743,25 @@ function WaterreportTwo() {
             </p>
 
             <ul>
+              <li>District sample counts: CGWB Table 1.</li>
+              <li>Statewide TDS and hardness ranges: CGWB Table 2.</li>
+              <li>High electrical conductivity locations: CGWB Table 3.</li>
+              <li>High chloride locations: CGWB Table 5.</li>
+              <li>District-wise hardness exceedances: CGWB Table 11.</li>
               <li>
-                District sample counts: CGWB Table 1.
-              </li>
-              <li>
-                Statewide TDS and hardness ranges: CGWB Table 2.
-              </li>
-              <li>
-                High electrical conductivity locations: CGWB Table 3.
-              </li>
-              <li>
-                High chloride locations: CGWB Table 5.
-              </li>
-              <li>
-                District-wise hardness exceedances: CGWB Table 11.
-              </li>
-              <li>
-                Drinking-water comparison: BIS IS 10500:2012, as referenced
-                by the CGWB report.
+                Drinking-water comparison: BIS IS 10500:2012, as referenced by
+                the CGWB report.
               </li>
             </ul>
 
             <p className="wr-source-warning">
-              <strong>Data limitation:</strong> District-wise TDS averages
-              and residual chlorine readings are not presented in this
-              component as measured district values. The TDS range and
-              median are statewide results. A location listed as a hotspot
-              does not mean the entire district has the same water quality.
-              These historical monitoring results should not be treated as
-              a live water test or a current municipal supply guarantee.
+              <strong>Data limitation:</strong> District-wise TDS averages and
+              residual chlorine readings are not presented in this component as
+              measured district values. The TDS range and median are statewide
+              results. A location listed as a hotspot does not mean the entire
+              district has the same water quality. These historical monitoring
+              results should not be treated as a live water test or a current
+              municipal supply guarantee.
             </p>
 
             <a

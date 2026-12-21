@@ -6,12 +6,6 @@ import {
   ShieldCheck,
   MapPin,
 } from "lucide-react";
-import Productone from "../../assets/Product1_SM_Enterprises.webp";
-import Producttwo from "../../assets/Product2_SM_Enterprises.webp";      
-import Productthree from "../../assets/Product3_SM_Enterprises.webp";
-import Productfour from "../../assets/Product4_SM_Enterprises.webp";
-import Productfive from "../../assets/Product5_SM_Enterprises.webp";
-import Productsix from "../../assets/Product6_SM_Enterprises.webp";
 
 import "./Homeproducts.css";
 
@@ -23,7 +17,7 @@ const products = [
     name: "Domestic RO Water Purifier",
     description:
       "Advanced multi-stage water purification for everyday drinking water. A practical choice for modern homes.",
-    image: Productone,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Product1_SM_Enterprises.webp',
     alt: "Domestic RO UV UF water purifier by SM Enterprises",
     slug: "domestic-ro-water-purifier",
   },
@@ -34,7 +28,7 @@ const products = [
     name: "Copper RO Water Purifier",
     description:
       "A modern copper RO purification system designed for households looking for an advanced water purification solution.",
-    image: Producttwo,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Product2_SM_Enterprises.webp',
     alt: "Copper RO water purifier by SM Enterprises",
     slug: "copper-ro-water-purifier",
   },
@@ -45,7 +39,7 @@ const products = [
     name: "Alkaline RO Water Purifier",
     description:
       "An advanced RO purification system with alkaline filtration technology for everyday household water needs.",
-    image: Productthree,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Product3_SM_Enterprises.webp',
     alt: "Alkaline RO water purifier by SM Enterprises",
     slug: "alkaline-ro-water-purifier",
   },
@@ -56,7 +50,7 @@ const products = [
     name: "UV Inline Water Purifier",
     description:
       "A compact inline water purification solution designed for convenient installation and everyday use.",
-    image: Productfour,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Product4_SM_Enterprises.webp',
     alt: "UV inline water purification system by SM Enterprises",
     slug: "uv-inline-water-purifier",
   },
@@ -67,7 +61,7 @@ const products = [
     name: "Gravity Water Purifier",
     description:
       "A convenient non-electric water purification option for homes looking for a simple and accessible solution.",
-    image: Productfive,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Product5_SM_Enterprises.webp',
     alt: "SM Enterprises gravity non-electric water purifier with transparent blue tank",
     slug: "gravity-water-purifier",
   },
@@ -78,7 +72,7 @@ const products = [
     name: "Commercial RO Plant",
     description:
       "Industrial and commercial RO water treatment solutions for offices, institutions, businesses and other facilities.",
-    image: Productsix,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Product6_SM_Enterprises.webp',
     alt: "SM Enterprises commercial industrial RO water purification plant",
     slug: "commercial-ro-plant",
   },

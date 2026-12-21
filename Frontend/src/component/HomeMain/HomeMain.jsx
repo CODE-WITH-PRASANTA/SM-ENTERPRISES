@@ -1,25 +1,22 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-import img1 from "../../assets/Herosection_image.webp";
-import img2 from "../../assets/Herosection_img2.webp";
-import img3 from "../../assets/Herosection_img3.webp";
 
 import "./HomeMain.css";
 
 const SLIDES = [
   {
-    image: img1,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_image.webp',
     title: "The purity your family deserves",
     text: "Clean, safe and great-tasting drinking water for every home.",
   },
   {
-    image: img2,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_img2.webp',
     title: "Every drop, carefully purified",
     text: "Multi-stage RO filtration that helps reduce unwanted impurities.",
   },
   {
-    image: img3,
+    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_img3.webp',
     title: "A healthier tomorrow starts with water",
     text: "Reliable systems for modern homes and commercial spaces.",
   },
