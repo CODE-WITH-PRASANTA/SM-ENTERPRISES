@@ -9,7 +9,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
-import LOGO from "../../assets/SM_ENTERPRISE_LOGO.png";
+
 import "./footer.css";
 
 const productLinks = [
