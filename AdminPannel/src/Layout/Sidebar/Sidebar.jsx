@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
@@ -5,6 +6,8 @@ import {
   Sparkles,
   ChevronDown,
   MapPinned,
+  ContactRound,
+  Users,
 } from "lucide-react";
 
 import { menuSections } from "../adminMenu/adminMenu";
@@ -27,6 +30,20 @@ const SERVICE_AREA_ITEMS = [
   },
 ];
 
+const CONTACT_INFORMATION_ITEMS = [
+  {
+    title: "Contact Information",
+    path: "/admin/contact-information",
+  },
+];
+
+const USER_ITEMS = [
+  {
+    title: "User",
+    path: "/admin/users",
+  },
+];
+
 const Sidebar = ({
   isCollapsed = false,
   isMobileOpen = false,
@@ -42,8 +59,20 @@ const Sidebar = ({
     (item) => item.path === pathname
   );
 
+  const onContactInformationPage =
+    CONTACT_INFORMATION_ITEMS.some(
+      (item) => item.path === pathname
+    );
+
+  const onUserPage = USER_ITEMS.some(
+    (item) => item.path === pathname
+  );
+
   const [tip, setTip] = useState(null);
-  const [productsOpen, setProductsOpen] = useState(onProductPage);
+
+  const [productsOpen, setProductsOpen] =
+    useState(onProductPage);
+
   const [serviceAreaOpen, setServiceAreaOpen] =
     useState(onServiceAreaPage);
 
@@ -107,7 +136,6 @@ const Sidebar = ({
       </>
     );
 
-    // Normal links and Products when collapsed
     if (!isProducts || isCollapsed) {
       return (
         <NavLink
@@ -134,7 +162,6 @@ const Sidebar = ({
       );
     }
 
-    // Products dropdown
     return (
       <React.Fragment key={item.path}>
         <button
@@ -242,6 +269,8 @@ const Sidebar = ({
           onScroll={hideTip}
         >
           <nav className="sxa-nav" aria-label="Main">
+
+            {/* EXISTING MENU SECTIONS */}
             {menuSections.map((section) => (
               <div
                 className="sxa-section"
@@ -255,7 +284,7 @@ const Sidebar = ({
               </div>
             ))}
 
-            {/* SERVICE AREA MANAGE */}
+            {/* SERVICE AREA MANAGEMENT */}
             <div className="sxa-section sxa-service-area-section">
               <div className="sxa-section-label">
                 <span>MANAGEMENT</span>
@@ -343,6 +372,71 @@ const Sidebar = ({
                 </>
               )}
             </div>
+
+            {/* CONTACT INFORMATION SECTION */}
+            <div className="sxa-section">
+              <div className="sxa-section-label">
+                <span>CONTACT INFORMATION</span>
+              </div>
+
+              {CONTACT_INFORMATION_ITEMS.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  onClick={handleNavigate}
+                  className={({ isActive }) =>
+                    `sxa-link ${
+                      isActive || onContactInformationPage
+                        ? "is-active"
+                        : ""
+                    }`
+                  }
+                  style={{ "--i": order++ }}
+                  {...tipProps(item.title)}
+                >
+                  <span className="sxa-link-icon">
+                    <ContactRound size={19} />
+                  </span>
+
+                  <span className="sxa-link-text">
+                    {item.title}
+                  </span>
+                </NavLink>
+              ))}
+            </div>
+
+            {/* USER SECTION */}
+            <div className="sxa-section">
+              <div className="sxa-section-label">
+                <span>USER</span>
+              </div>
+
+              {USER_ITEMS.map((item) => (
+                <NavLink
+                  key={item.path}
+                  to={item.path}
+                  onClick={handleNavigate}
+                  className={({ isActive }) =>
+                    `sxa-link ${
+                      isActive || onUserPage
+                        ? "is-active"
+                        : ""
+                    }`
+                  }
+                  style={{ "--i": order++ }}
+                  {...tipProps(item.title)}
+                >
+                  <span className="sxa-link-icon">
+                    <Users size={19} />
+                  </span>
+
+                  <span className="sxa-link-text">
+                    {item.title}
+                  </span>
+                </NavLink>
+              ))}
+            </div>
+
           </nav>
         </div>
 

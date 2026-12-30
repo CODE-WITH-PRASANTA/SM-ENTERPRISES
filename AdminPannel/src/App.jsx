@@ -11,6 +11,8 @@ import AddProduct from "./Components/AddProduct/AddProduct";
 import ManageProducts from "./Components/ManageProduct/ManageProduct";
 import AddServiceArea from "./Components/AddServiceArea/AddServiceArea";
 import ManageServiceArea from "./Components/ManageServiceArea/ManageServiceArea";
+import ContactInformation from "./Components/ContactInformation/ContactInformation";
+import Users from "./Components/Users/Users";
 
 const App = () => {
   return (
@@ -41,6 +43,14 @@ const App = () => {
 <Route
   path="/admin/service-area/manage"
   element={<ManageServiceArea />}
+/>
+<Route
+  path="/admin/contact-information"
+  element={<ContactInformation />}
+/>
+<Route
+  path="/admin/users"
+  element={<Users />}
 />
         
       </Route>

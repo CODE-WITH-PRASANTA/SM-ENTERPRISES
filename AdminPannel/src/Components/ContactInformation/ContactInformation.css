@@ -1,0 +1,62 @@
+.ci-page { width: 100%; min-height: 100vh; min-height: 100dvh; padding: 28px; background: #f3f8fb; color: #0b2a45; }
+.ci-page, .ci-page * { box-sizing: border-box; }
+
+.ci-header { padding: 24px 28px 58px; border-radius: 20px; background: linear-gradient(120deg, #062f52, #0a6a92); color: #fff; }
+.ci-header h1 { margin: 0; color: inherit; font-size: clamp(22px, 3vw, 30px); }
+.ci-header p { margin: 8px 0 0; color: #d4e8f3; font-size: 14px; }
+
+.ci-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: -34px 18px 20px; }
+.ci-stat { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 14px 18px; border: 2px solid transparent; border-radius: 14px; background: #fff; color: #5c7285; font: inherit; font-size: 13px; font-weight: 600; text-align: left; box-shadow: 0 8px 22px rgba(6,47,82,.1); cursor: pointer; }
+.ci-stat strong { color: #062f52; font-size: 26px; }
+.ci-stat.active { border-color: #0a6a92; background: #eaf6fc; }
+
+.ci-card { overflow: hidden; border: 1px solid #dfeaf1; border-radius: 18px; background: #fff; }
+.ci-search { display: flex; align-items: center; gap: 10px; margin: 16px; padding: 0 14px; border: 1px solid #cfdee8; border-radius: 12px; color: #5c7285; }
+.ci-search:focus-within { border-color: #0a6a92; box-shadow: 0 0 0 3px rgba(10,106,146,.15); }
+.ci-search input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; color: #0b2a45; font: inherit; font-size: 16px; }
+
+.ci-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ci-table th { padding: 12px 14px; background: #f1f7fa; color: #5c7285; text-align: left; font-weight: 700; }
+.ci-table td { padding: 16px 14px; border-top: 1px solid #edf2f6; vertical-align: middle; overflow-wrap: anywhere; }
+.ci-table tbody tr:hover { background: #f8fcfe; }
+
+.ci-customer { display: flex; align-items: center; gap: 12px; }
+.ci-customer div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ci-customer strong { font-size: 14px; }
+.ci-customer div span { color: #6b8092; font-size: 12px; }
+.ci-avatar { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; background: #e1f2fa; color: #0a6a92; font-size: 16px; font-weight: 800; }
+.ci-type { display: inline-block; padding: 5px 10px; border-radius: 8px; background: #eef5f9; font-weight: 700; font-size: 12px; }
+.ci-message { max-width: 280px; color: #475f73; line-height: 1.55; }
+.ci-date { white-space: nowrap; }
+
+.ci-status { min-height: 36px; padding: 4px 10px; border: 0; border-radius: 20px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.ci-status.new { background: #e3f0ff; color: #155fb0; }
+.ci-status.contacted { background: #fff2d9; color: #8a5a08; }
+.ci-status.closed { background: #def4ea; color: #147052; }
+
+.ci-actions { display: flex; gap: 8px; }
+.ci-actions a, .ci-actions button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 10px; background: #e8f3f9; color: #0a6a92; cursor: pointer; }
+.ci-actions .wa { background: #e4f6ec; color: #177a4b; }
+.ci-actions button { background: #ffeded; color: #c5303c; }
+.ci-empty { margin: 0; padding: 36px; text-align: center; color: #5c7285; }
+
+/* Tablet aur mobile: cards */
+@media (max-width: 1000px) {
+  .ci-page { padding: 16px; }
+  .ci-card { overflow: visible; border: 0; background: transparent; }
+  .ci-search { margin: 0 0 14px; background: #fff; }
+  .ci-table, .ci-table tbody, .ci-table td { display: block; }
+  .ci-table thead { display: none; }
+  .ci-table tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .ci-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 12px; min-width: 0; padding: 16px; border: 1px solid #dfeaf1; border-radius: 16px; background: #fff; }
+  .ci-table td { min-width: 0; max-width: none; padding: 0; border: 0; }
+  .ci-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 5px; color: #7a8f9f; font-size: 11px; font-weight: 700; }
+  .ci-table td.ci-wide { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .ci-page { padding: 12px; }
+  .ci-header { padding: 18px 18px 50px; }
+  .ci-table tbody { grid-template-columns: minmax(0, 1fr); }
+  .ci-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: -34px 10px 16px; }
+}
