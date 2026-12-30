@@ -16,6 +16,7 @@ import {
   Trash2,
   X,
   ImagePlus,
+  UploadCloud,
   CheckCircle2,
   Package,
   FolderOpen,
@@ -26,64 +27,45 @@ import {
 
 import "./Categories.css";
 
-/* ================= DEFAULT CATEGORIES ================= */
+/* ================= API CONFIGURATION ================= */
 
-const STORAGE_KEY = "sm_enterprise_categories";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const CATEGORIES_API = `${API_BASE}/api/categories`;
 
-const DEFAULT_CATEGORIES = [
-  {
-    id: "1",
-    name: "Water Purifier",
-    slug: "water-purifier",
-    image: "",
-    description: "Domestic RO, UV and UF water purifiers.",
-    status: "Active",
-    productCount: 3,
-  },
-  {
-    id: "2",
-    name: "Water Cooler",
-    slug: "water-cooler",
-    image: "",
-    description: "Domestic and commercial water coolers.",
-    status: "Active",
-    productCount: 2,
-  },
-  {
-    id: "3",
-    name: "Commercial RO",
-    slug: "commercial-ro",
-    image: "",
-    description: "Commercial and industrial RO systems.",
-    status: "Active",
-    productCount: 2,
-  },
-  {
-    id: "4",
-    name: "Chimney",
-    slug: "chimney",
-    image: "",
-    description: "Kitchen chimneys and auto-clean chimneys.",
-    status: "Active",
-    productCount: 2,
-  },
-  {
-    id: "5",
-    name: "Cook Tops",
-    slug: "cook-top",
-    image: "",
-    description: "Glass cook tops and gas burner cook tops.",
-    status: "Active",
-    productCount: 2,
-  },
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const resolveImageUrl = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) return `${API_BASE}${url}`;
+  return url;
+};
+
+const normalizeCategory = (doc) => ({
+  id: doc._id || doc.id,
+  name: doc.name || "",
+  slug: doc.slug || "",
+  image: resolveImageUrl(doc.image || ""),
+  description: doc.description || "",
+  status: doc.status === "Inactive" ? "Inactive" : "Active",
+  productCount: Number(doc.productCount || 0),
+});
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_IMAGE_TYPES = [
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
 ];
 
 const EMPTY_FORM = {
   name: "",
   slug: "",
-  image: "",
   description: "",
-  status: "Active",
 };
 
 /* ================= HELPERS ================= */
@@ -96,31 +78,13 @@ const createSlug = (value) =>
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
 
-const loadCategories = () => {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-
-    if (!saved) return DEFAULT_CATEGORIES;
-
-    const parsed = JSON.parse(saved);
-
-    return Array.isArray(parsed)
-      ? parsed
-      : DEFAULT_CATEGORIES;
-  } catch {
-    return DEFAULT_CATEGORIES;
-  }
-};
-
-const createId = () =>
-  globalThis.crypto?.randomUUID?.() ||
-  `category-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-
 /* ================= MAIN COMPONENT ================= */
 
 export default function Categories() {
-  const [categories, setCategories] =
-    useState(loadCategories);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [togglingId, setTogglingId] = useState(null);
 
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
@@ -134,25 +98,56 @@ export default function Categories() {
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const [slugEdited, setSlugEdited] = useState(false);
 
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [existingImage, setExistingImage] = useState("");
+  const [imageRemoved, setImageRemoved] = useState(false);
+
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
 
   const lastTriggerRef = useRef(null);
+  const fileInputRef = useRef(null);
 
   const modalActive = modalOpen || Boolean(deleteItem);
 
-  /* ================= LOCAL STORAGE ================= */
+  /* Clean up object URLs */
+  useEffect(() => {
+    return () => {
+      if (imagePreview && imagePreview.startsWith("blob:")) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  /* ================= FETCH CATEGORIES ================= */
 
   useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(categories)
-      );
-    } catch {
-      setToast("Unable to save categories in browser.");
-    }
-  }, [categories]);
+    const controller = new AbortController();
+
+    const fetchCategories = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(CATEGORIES_API, { signal: controller.signal });
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+          throw new Error(json.message || "Failed to load categories.");
+        }
+
+        const list = Array.isArray(json.data) ? json.data : [];
+        setCategories(list.map(normalizeCategory));
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setToast(err.message || "Unable to connect to backend server.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    fetchCategories();
+    return () => controller.abort();
+  }, []);
 
   /* ================= TOAST ================= */
 
@@ -225,11 +220,53 @@ export default function Categories() {
     0
   );
 
+  /* ================= IMAGE UPLOAD HELPERS ================= */
+
+  const clearSelectedImage = () => {
+    if (imagePreview && imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setImageFile(null);
+    setImagePreview("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleImageFile = (file) => {
+    if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+      setError("Only JPEG, PNG, WEBP, and GIF images are allowed.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      setError("Image size must be 5 MB or smaller.");
+      return;
+    }
+
+    if (imagePreview && imagePreview.startsWith("blob:")) {
+      URL.revokeObjectURL(imagePreview);
+    }
+
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
+    setImageRemoved(false);
+    setError("");
+  };
+
+  const handleRemoveImage = () => {
+    clearSelectedImage();
+    setImageRemoved(true);
+  };
+
   /* ================= ADD CATEGORY ================= */
 
   const openAdd = (event) => {
     lastTriggerRef.current = event.currentTarget;
 
+    clearSelectedImage();
+    setExistingImage("");
+    setImageRemoved(false);
     setEditingId(null);
     setForm({ ...EMPTY_FORM });
     setSlugEdited(false);
@@ -242,14 +279,16 @@ export default function Categories() {
   const openEdit = (category, event) => {
     lastTriggerRef.current = event.currentTarget;
 
+    clearSelectedImage();
+    setExistingImage(category.image || "");
+    setImagePreview(category.image || "");
+    setImageRemoved(false);
     setEditingId(category.id);
 
     setForm({
       name: category.name,
       slug: category.slug,
-      image: category.image || "",
       description: category.description || "",
-      status: category.status,
     });
 
     setSlugEdited(true);
@@ -258,6 +297,7 @@ export default function Categories() {
   };
 
   const closeModal = () => {
+    clearSelectedImage();
     setModalOpen(false);
     setError("");
   };
@@ -268,15 +308,13 @@ export default function Categories() {
     const { name, value } = event.target;
 
     if (name === "slug") {
-      setSlugEdited(true);
+      setSlugEdited(value.trim().length > 0);
     }
 
     setForm((previous) => ({
       ...previous,
 
-      [name]: name === "slug"
-        ? createSlug(value)
-        : value,
+      [name]: name === "slug" ? createSlug(value) : value,
 
       ...(name === "name" && !slugEdited
         ? { slug: createSlug(value) }
@@ -286,9 +324,18 @@ export default function Categories() {
     setError("");
   };
 
-  /* ================= SAVE CATEGORY ================= */
+  const resetAutoSlug = () => {
+    setSlugEdited(false);
+    setForm((previous) => ({
+      ...previous,
+      slug: createSlug(previous.name),
+    }));
+    setError("");
+  };
 
-  const handleSave = (event) => {
+  /* ================= SAVE CATEGORY (API) ================= */
+
+  const handleSave = async (event) => {
     event.preventDefault();
 
     const name = form.name.trim();
@@ -318,54 +365,102 @@ export default function Categories() {
       return;
     }
 
-    if (form.image.trim()) {
-      try {
-        const url = new URL(form.image.trim());
-
-        if (!["http:", "https:"].includes(url.protocol)) {
-          throw new Error("Invalid URL");
-        }
-      } catch {
-        setError("Enter a valid image URL.");
-        return;
-      }
-    }
-
     const existing = categories.find(
       (category) => category.id === editingId
     );
 
-    const categoryData = {
-      ...existing,
-      id: editingId || createId(),
-      name,
-      slug,
-      image: form.image.trim(),
-      description: form.description.trim(),
-      status: form.status,
-      productCount: existing?.productCount || 0,
-    };
+    try {
+      setSaving(true);
+      setError("");
 
-    if (editingId) {
+      const endpoint = editingId
+        ? `${CATEGORIES_API}/${editingId}`
+        : CATEGORIES_API;
+
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("slug", slug);
+      formData.append("description", form.description.trim());
+      formData.append("status", existing?.status || "Active");
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      } else if (editingId && imageRemoved && existingImage) {
+        formData.append("image", "");
+      }
+
+      const res = await fetch(endpoint, {
+        method: editingId ? "PUT" : "POST",
+        headers: getAuthHeaders(),
+        body: formData,
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to save category.");
+      }
+
+      const saved = normalizeCategory(json.data);
+
+      if (editingId) {
+        setCategories((previous) =>
+          previous.map((category) =>
+            category.id === editingId ? saved : category
+          )
+        );
+        setToast("Category updated successfully.");
+      } else {
+        setCategories((previous) => [saved, ...previous]);
+        setToast("Category saved to database.");
+      }
+
+      closeModal();
+    } catch (err) {
+      setError(err.message || "Unable to save category.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  /* ================= TOGGLE PUBLISH STATUS ================= */
+
+  const handleTogglePublish = async (category) => {
+    const nextStatus = category.status === "Active" ? "Inactive" : "Active";
+
+    try {
+      setTogglingId(category.id);
+
+      const res = await fetch(`${CATEGORIES_API}/${category.id}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...getAuthHeaders(),
+        },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to update status.");
+      }
+
+      const updated = normalizeCategory(json.data);
       setCategories((previous) =>
-        previous.map((category) =>
-          category.id === editingId
-            ? categoryData
-            : category
-        )
+        previous.map((item) => (item.id === category.id ? updated : item))
       );
 
-      setToast("Category updated successfully.");
-    } else {
-      setCategories((previous) => [
-        ...previous,
-        categoryData,
-      ]);
-
-      setToast("Category added successfully.");
+      setToast(
+        updated.status === "Active"
+          ? `${updated.name} published.`
+          : `${updated.name} unpublished.`
+      );
+    } catch (err) {
+      setToast(err.message || "Unable to update category status.");
+    } finally {
+      setTogglingId(null);
     }
-
-    closeModal();
   };
 
   /* ================= DELETE CATEGORY ================= */
@@ -391,7 +486,7 @@ export default function Categories() {
     setDeleteAnchor(null);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!deleteItem) return;
 
     if (deleteItem.productCount > 0) {
@@ -403,14 +498,28 @@ export default function Categories() {
       return;
     }
 
-    setCategories((previous) =>
-      previous.filter(
-        (category) => category.id !== deleteItem.id
-      )
-    );
+    try {
+      const res = await fetch(`${CATEGORIES_API}/${deleteItem.id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
 
-    closeDelete();
-    setToast("Category deleted successfully.");
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to delete category.");
+      }
+
+      setCategories((previous) =>
+        previous.filter((category) => category.id !== deleteItem.id)
+      );
+
+      closeDelete();
+      setToast("Category deleted successfully.");
+    } catch (err) {
+      closeDelete();
+      setToast(err.message || "Unable to delete category.");
+    }
   };
 
   const resetFilters = () => {
@@ -584,7 +693,7 @@ export default function Categories() {
                 <th>Category</th>
                 <th>Slug</th>
                 <th>Products</th>
-                <th>Status</th>
+                <th>Publish</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -620,7 +729,11 @@ export default function Categories() {
                   </td>
 
                   <td>
-                    <StatusBadge status={category.status} />
+                    <PublishToggle
+                      status={category.status}
+                      disabled={togglingId === category.id}
+                      onToggle={() => handleTogglePublish(category)}
+                    />
                   </td>
 
                   <td>
@@ -648,7 +761,11 @@ export default function Categories() {
                   <small>{category.slug}</small>
                 </div>
 
-                <StatusBadge status={category.status} />
+                <PublishToggle
+                  status={category.status}
+                  disabled={togglingId === category.id}
+                  onToggle={() => handleTogglePublish(category)}
+                />
               </div>
 
               <p>
@@ -667,9 +784,17 @@ export default function Categories() {
           ))}
         </div>
 
-        {/* EMPTY STATE */}
+        {/* EMPTY / LOADING STATE */}
 
-        {filteredCategories.length === 0 && (
+        {loading && (
+          <div className="cat-empty">
+            <FolderOpen size={38} />
+            <h3>Loading categories...</h3>
+            <p>Fetching latest categories from database.</p>
+          </div>
+        )}
+
+        {!loading && filteredCategories.length === 0 && (
           <div className="cat-empty">
             <FolderOpen size={38} />
 
@@ -772,35 +897,97 @@ export default function Categories() {
                   </div>
 
                   <div className="cat-field">
-                    <label htmlFor="cat-slug">
-                      Category Slug *
+                    <label htmlFor="cat-slug" className="cat-slug-label-row">
+                      <span>Category Slug *</span>
+                      <span className="cat-auto-badge">
+                        {slugEdited ? "Custom" : "Auto"}
+                      </span>
                     </label>
 
-                    <input
-                      id="cat-slug"
-                      name="slug"
-                      value={form.slug}
-                      onChange={handleChange}
-                      placeholder="water-purifier"
-                      required
-                    />
+                    <div className="cat-slug-input-wrap">
+                      <input
+                        id="cat-slug"
+                        name="slug"
+                        value={form.slug}
+                        onChange={handleChange}
+                        placeholder="auto-generated-from-name"
+                        required
+                      />
+                      {slugEdited && (
+                        <button
+                          type="button"
+                          className="cat-slug-reset"
+                          onClick={resetAutoSlug}
+                          title="Reset to auto-generated slug"
+                          aria-label="Reset to auto-generated slug"
+                        >
+                          <RotateCcw size={14} />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="cat-field cat-full">
-                    <label htmlFor="cat-image">
-                      Image URL
+                    <label htmlFor="cat-image-upload">
+                      Upload Image
                     </label>
 
                     <input
-                      id="cat-image"
-                      name="image"
-                      type="url"
-                      value={form.image}
-                      onChange={handleChange}
-                      placeholder="https://example.com/image.jpg"
+                      ref={fileInputRef}
+                      id="cat-image-upload"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      className="cat-file-hidden"
+                      onChange={(event) =>
+                        handleImageFile(event.target.files?.[0])
+                      }
                     />
 
-                    <CategoryPreview url={form.image} />
+                    {imagePreview ? (
+                      <div className="cat-upload-preview">
+                        <img src={imagePreview} alt="Category preview" />
+                        <div className="cat-upload-preview-actions">
+                          <span className="cat-upload-file-name">
+                            {imageFile?.name || "Current image"}
+                          </span>
+                          <div>
+                            <button
+                              type="button"
+                              className="cat-secondary cat-upload-btn-sm"
+                              onClick={() => fileInputRef.current?.click()}
+                            >
+                              <UploadCloud size={14} />
+                              Change
+                            </button>
+                            <button
+                              type="button"
+                              className="cat-danger-ghost cat-upload-btn-sm"
+                              onClick={handleRemoveImage}
+                            >
+                              <Trash2 size={14} />
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="cat-upload-dropzone"
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragOver={(event) => event.preventDefault()}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          handleImageFile(event.dataTransfer.files?.[0]);
+                        }}
+                      >
+                        <span className="cat-upload-icon">
+                          <ImagePlus size={22} />
+                        </span>
+                        <strong>Click or drag &amp; drop to upload image</strong>
+                        <small>JPEG, PNG, WEBP, GIF • Max 5 MB</small>
+                      </button>
+                    )}
                   </div>
 
                   <div className="cat-field cat-full">
@@ -816,27 +1003,6 @@ export default function Categories() {
                       placeholder="Enter category description"
                       rows={3}
                     />
-                  </div>
-
-                  <div className="cat-field cat-full">
-                    <label htmlFor="cat-status">
-                      Status
-                    </label>
-
-                    <select
-                      id="cat-status"
-                      name="status"
-                      value={form.status}
-                      onChange={handleChange}
-                    >
-                      <option value="Active">
-                        Active
-                      </option>
-
-                      <option value="Inactive">
-                        Inactive
-                      </option>
-                    </select>
                   </div>
 
                 </div>
@@ -864,10 +1030,13 @@ export default function Categories() {
                 <button
                   type="submit"
                   className="cat-primary"
+                  disabled={saving}
                 >
                   <Save size={17} />
 
-                  {editingId
+                  {saving
+                    ? "Saving..."
+                    : editingId
                     ? "Update Category"
                     : "Save Category"}
                 </button>
@@ -928,53 +1097,28 @@ function CategoryImage({ category }) {
   );
 }
 
-/* ================= IMAGE PREVIEW ================= */
+/* ================= PUBLISH TOGGLE ================= */
 
-function CategoryPreview({ url }) {
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    setFailed(false);
-  }, [url]);
+function PublishToggle({ status, disabled, onToggle }) {
+  const isPublished = status === "Active";
 
   return (
-    <div className="cat-image-preview">
-      {url.trim() && !failed ? (
-        <img
-          key={url}
-          src={url.trim()}
-          alt="Category preview"
-          onError={() => setFailed(true)}
-        />
-      ) : (
-        <div className="cat-preview-placeholder">
-          <ImagePlus size={27} />
-
-          <span>
-            {failed
-              ? "Image preview unavailable"
-              : "Category image preview"}
-          </span>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/* ================= STATUS BADGE ================= */
-
-function StatusBadge({ status }) {
-  return (
-    <span
-      className={`cat-status ${
-        status === "Active"
-          ? "is-active"
-          : "is-inactive"
-      }`}
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isPublished}
+      aria-label={isPublished ? "Unpublish category" : "Publish category"}
+      className={`cat-publish-toggle ${isPublished ? "is-published" : ""}`}
+      disabled={disabled}
+      onClick={onToggle}
     >
-      <i />
-      {status}
-    </span>
+      <span className="cat-publish-track">
+        <span className="cat-publish-thumb" />
+      </span>
+      <span className="cat-publish-label">
+        {isPublished ? "Published" : "Hidden"}
+      </span>
+    </button>
   );
 }
 

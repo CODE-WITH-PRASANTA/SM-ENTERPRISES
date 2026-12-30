@@ -1,0 +1,244 @@
+.wl-page {
+  min-height: 68vh;
+  padding: 28px clamp(16px, 3vw, 40px) 64px;
+  background: linear-gradient(180deg, #fbfaf7 0%, #f4f8fc 100%);
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.wl-wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+}
+
+.wl-head {
+  margin-bottom: 24px;
+}
+
+.wl-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: #17618d;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.wl-back:hover {
+  color: #08162b;
+}
+
+.wl-head h1 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #08162b;
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 800;
+}
+
+.wl-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b8913f, #e2c47e);
+  color: #08162b;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.wl-head p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+.wl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.wl-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(8, 22, 43, 0.09);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 18px rgba(8, 22, 43, 0.045);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.wl-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(184, 145, 63, 0.45);
+  box-shadow: 0 12px 28px rgba(8, 22, 43, 0.09);
+}
+
+.wl-img-box {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f1f5f9;
+  display: grid;
+  place-items: center;
+  color: #94a3b8;
+}
+
+.wl-img-box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wl-discount {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #08162b;
+  color: #e2c47e;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.wl-info {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.wl-name {
+  color: #08162b;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.35;
+}
+
+.wl-name:hover {
+  color: #17618d;
+}
+
+.wl-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wl-price strong {
+  color: #08162b;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.wl-price del {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.wl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.wl-move-btn {
+  flex: 1;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #08162b, #17618d);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.wl-move-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.wl-remove-btn {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: 10px;
+  background: #fef2f2;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.wl-remove-btn:hover {
+  background: #fee2e2;
+}
+
+.wl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 58px 20px;
+  border: 1px dashed rgba(8, 22, 43, 0.16);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.wl-empty-icon {
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #dc2626;
+  margin-bottom: 12px;
+}
+
+.wl-empty h2 {
+  margin: 0;
+  color: #08162b;
+  font-size: 19px;
+}
+
+.wl-empty p {
+  margin: 6px 0 18px;
+  color: #64748b;
+  font-size: 13.5px;
+}
+
+.wl-primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #08162b, #1d3050);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}

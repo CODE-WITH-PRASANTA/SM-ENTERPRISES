@@ -1,11 +1,12 @@
 
-import React, { useEffect, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Menu,
   X,
   ArrowRight,
   ChevronRight,
+  ChevronDown,
   Home,
   Package,
   Wrench,
@@ -16,8 +17,15 @@ import {
   Phone,
   MessageCircle,
   LogIn,
+  LogOut,
+  Heart,
+  ShoppingCart,
+  UserRound,
+  KeyRound,
 } from "lucide-react";
 
+import { useShop } from "../../context/ShopContext";
+import { useAuth } from "../../context/AuthContext";
 import "./navbar.css";
 
 const WHATSAPP_URL = `https://wa.me/919668738265?text=${encodeURIComponent(
@@ -40,13 +48,36 @@ const BREAKPOINT = 1180;
 const Navbar = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
+  const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { cartCount, wishlistCount } = useShop();
+  const { API_BASE, user, isAuthenticated, logout } = useAuth();
+
+  const firstName = (user?.name || "Account").trim().split(/\s+/)[0];
+  const avatarUrl = user?.avatar
+    ? user.avatar.startsWith("/uploads/")
+      ? `${API_BASE}${user.avatar}`
+      : user.avatar
+    : "";
 
   const closeMenu = () => setMobileOpen(false);
 
   useEffect(() => {
     setMobileOpen(false);
+    setUserMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onOutside = (e) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onOutside);
+    return () => document.removeEventListener("mousedown", onOutside);
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && setMobileOpen(false);
@@ -109,26 +140,98 @@ const Navbar = () => {
           {/* HEADER ACTIONS */}
           <div className="lux-actions">
 
-            {/* BOOK NOW */}
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="lux-cta"
-            >
-              <span>Book Now</span>
-              <ArrowRight size={16} />
-            </a>
-
-            {/* LOGIN */}
+            {/* WISHLIST */}
             <Link
-              to="/login"
-              className="lux-login"
+              to="/wishlist"
+              className={`lux-icon-action ${pathname === "/wishlist" ? "is-active" : ""}`}
+              aria-label={`Wishlist (${wishlistCount} items)`}
+              title="Wishlist"
               onClick={closeMenu}
             >
-              <LogIn size={17} />
-              <span>Login</span>
+              <Heart size={17} />
+              {wishlistCount > 0 && (
+                <span className="lux-icon-badge">{wishlistCount > 9 ? "9+" : wishlistCount}</span>
+              )}
             </Link>
+
+            {/* CART */}
+            <Link
+              to="/cart"
+              className={`lux-icon-action ${pathname === "/cart" ? "is-active" : ""}`}
+              aria-label={`Cart (${cartCount} items)`}
+              title="Cart"
+              onClick={closeMenu}
+            >
+              <ShoppingCart size={17} />
+              {cartCount > 0 && (
+                <span className="lux-icon-badge">{cartCount > 9 ? "9+" : cartCount}</span>
+              )}
+            </Link>
+
+            {/* LOGIN / USER DROPDOWN */}
+            {isAuthenticated ? (
+              <div className="lux-user-menu" ref={userMenuRef}>
+                <button
+                  type="button"
+                  className="lux-login lux-user-trigger"
+                  onClick={() => setUserMenuOpen((o) => !o)}
+                  aria-expanded={userMenuOpen}
+                >
+                  <span className="lux-user-avatar">
+                    {avatarUrl ? (
+                      <img src={avatarUrl} alt={firstName} />
+                    ) : (
+                      firstName.charAt(0).toUpperCase()
+                    )}
+                  </span>
+                  <span className="lux-user-name">{firstName}</span>
+                  <ChevronDown size={14} />
+                </button>
+
+                {userMenuOpen && (
+                  <div className="lux-user-drop" role="menu">
+                    <Link to="/account?tab=profile" onClick={() => setUserMenuOpen(false)}>
+                      <UserRound size={15} />
+                      <span>My Profile</span>
+                    </Link>
+                    <Link to="/account?tab=address" onClick={() => setUserMenuOpen(false)}>
+                      <MapPin size={15} />
+                      <span>Address</span>
+                    </Link>
+                    <Link to="/account?tab=orders" onClick={() => setUserMenuOpen(false)}>
+                      <Package size={15} />
+                      <span>My Orders</span>
+                    </Link>
+                    <Link to="/account?tab=password" onClick={() => setUserMenuOpen(false)}>
+                      <KeyRound size={15} />
+                      <span>Reset Password</span>
+                    </Link>
+                    <div className="lux-user-sep" />
+                    <button
+                      type="button"
+                      className="is-danger"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        logout();
+                        navigate("/");
+                      }}
+                    >
+                      <LogOut size={15} />
+                      <span>Logout</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <Link
+                to="/login"
+                className="lux-login"
+                onClick={closeMenu}
+              >
+                <LogIn size={17} />
+                <span>Login</span>
+              </Link>
+            )}
 
             {/* MOBILE MENU */}
             <button

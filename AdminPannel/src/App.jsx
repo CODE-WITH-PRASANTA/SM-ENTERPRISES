@@ -27,7 +27,8 @@ const App = () => {
         />
 
         <Route path="/admin/dashboard" element={<Dashboard />} />
-        <Route path="add-product" element={<AddProduct/>} />
+        <Route path="add-product" element={<AddProduct />} />
+        <Route path="add-product/:id" element={<AddProduct />} />
         <Route path="manage-products" element={<ManageProducts />} />
         {/* <Route path="/admin/products" element={<Products />} /> */}
         <Route path="/admin/categories" element={<Categories/>} />
