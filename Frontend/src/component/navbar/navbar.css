@@ -27,14 +27,14 @@
   top: 0;
   z-index: 1000;
   width: 100%;
-  padding: 18px 32px 0;
+  padding: 8px 28px 10px;
   box-sizing: border-box;
   pointer-events: none;
   transition: padding 0.4s var(--ease);
 }
 
 .lux-space.is-scrolled {
-  padding-top: 10px;
+  padding: 6px 28px;
 }
 
 .lux-bar {
@@ -42,15 +42,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 22px;
+  gap: 18px;
   max-width: 1480px;
-  height: 88px;
+  height: 62px;
   margin: 0 auto;
-  padding: 0 20px 0 30px;
+  padding: 0 16px 0 22px;
   background: var(--ivory);
   border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(8, 22, 43, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(8, 22, 43, 0.07);
   pointer-events: auto;
   transition: height 0.4s var(--ease), box-shadow 0.4s;
 }
@@ -67,11 +67,11 @@
 }
 
 .is-scrolled .lux-bar {
-  height: 74px;
+  height: 56px;
   background: rgba(251, 248, 242, 0.94);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 18px 45px rgba(8, 22, 43, 0.14);
+  box-shadow: 0 14px 34px rgba(8, 22, 43, 0.12);
 }
 
 .lux-brand {
@@ -82,8 +82,8 @@
 .lux-brand img {
   display: block;
   width: auto;
-  height: 60px;
-  max-width: 170px;
+  height: 44px;
+  max-width: 150px;
   object-fit: contain;
 }
 
@@ -101,8 +101,11 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  align-self: center;
+  padding: 6px 4px;
+  border-radius: 8px;
   color: var(--soft);
-  font-size: 16px;
+  font-size: 14.5px;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
@@ -111,9 +114,9 @@
 .lux-link::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(50% - 22px);
+  left: 4px;
+  right: 4px;
+  bottom: 0;
   height: 2px;
   background: linear-gradient(90deg, var(--gold), var(--gold-light));
   transform: scaleX(0);
@@ -140,17 +143,17 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 43px;
-  padding: 0 16px;
-  border-radius: 12px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
   background: var(--ink);
   color: #fff;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
   text-decoration: none;
-  box-shadow: 0 7px 18px rgba(8, 22, 43, 0.16);
+  box-shadow: 0 5px 14px rgba(8, 22, 43, 0.14);
   transition: background 0.3s, color 0.3s, transform 0.3s;
 }
 
@@ -160,14 +163,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 43px;
-  padding: 0 17px;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
   border: 1px solid rgba(184, 145, 63, 0.55);
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 800;
   white-space: nowrap;
   text-decoration: none;
@@ -527,4 +530,171 @@
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ========== WISHLIST & CART ICON BUTTONS ========== */
+
+.lux-icon-action {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(8, 22, 43, 0.14);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.22s ease, border-color 0.22s ease, color 0.22s ease, transform 0.2s ease;
+}
+
+.lux-icon-action:hover,
+.lux-icon-action.is-active {
+  background: #08162b;
+  border-color: #08162b;
+  color: var(--gold-light);
+  transform: translateY(-1px);
+}
+
+.lux-icon-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ivory);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #b8913f, #e2c47e);
+  color: #08162b;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ========== LOGGED-IN USER DROPDOWN ========== */
+
+.lux-user-menu {
+  position: relative;
+}
+
+.lux-user-trigger {
+  gap: 7px !important;
+  padding: 0 11px 0 6px !important;
+  background: #ffffff !important;
+}
+
+.lux-user-avatar {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #08162b, #1d3050);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.lux-user-name {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lux-user-drop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1200;
+  min-width: 205px;
+  padding: 7px;
+  border: 1px solid rgba(8, 22, 43, 0.12);
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 16px 38px rgba(8, 22, 43, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lux-user-drop a,
+.lux-user-drop button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #1e293b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.lux-user-drop a:hover,
+.lux-user-drop button:hover {
+  background: #f1f5f9;
+  color: #08162b;
+}
+
+.lux-user-drop button.is-danger {
+  color: #b91c1c;
+}
+
+.lux-user-drop button.is-danger:hover {
+  background: #fef2f2;
+}
+
+.lux-user-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgba(8, 22, 43, 0.08);
+}
+
+.lux-user-avatar {
+  overflow: hidden;
+}
+
+.lux-user-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Fix hover text contrast on logged-in user trigger */
+.lux-user-trigger,
+.lux-user-trigger:hover,
+.lux-user-trigger:focus-visible {
+  background: #ffffff !important;
+  color: #08162b !important;
+  border-color: rgba(184, 145, 63, 0.55) !important;
+}
+
+.lux-user-trigger:hover {
+  background: #f5f9fc !important;
+  border-color: #b8913f !important;
+  color: #08162b !important;
+}
+
+.lux-user-trigger .lux-user-name,
+.lux-user-trigger:hover .lux-user-name {
+  color: #08162b !important;
+}
+
+.lux-user-trigger svg,
+.lux-user-trigger:hover svg {
+  color: #64748b !important;
 }

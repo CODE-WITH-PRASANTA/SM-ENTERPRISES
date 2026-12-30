@@ -34,90 +34,33 @@ const STATUSES = [
   "Cancelled",
 ];
 
-const STORAGE_KEY = "sm-enterprise-orders";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const ORDERS_API = `${API_BASE}/api/orders`;
 
-const SAMPLE_ORDERS = [
-  {
-    id: "SM-1001",
-    customer: "Rahul Sahoo",
-    phone: "9876543210",
-    address: "Bhubaneswar, Odisha",
-    product: "AquaPure RO+UV 8L Water Purifier",
-    category: "Water Purifier",
-    image: "https://www.rocareindia.com/uploads/product_image/product_658_1.jpg",
-    quantity: 1,
-    price: 11999,
-    gst: 18,
-    date: "2026-12-18",
-    payment: "UPI",
-    paymentStatus: "Paid",
-    status: "Pending",
-  },
-  {
-    id: "SM-1002",
-    customer: "Priya Mishra",
-    phone: "9876501234",
-    address: "Cuttack, Odisha",
-    product: "CoolFlow 40L Steel Water Cooler",
-    category: "Water Cooler",
-    image: "https://tiimg.tistatic.com/fp/2/004/239/water-cooler-521.jpg",
-    quantity: 2,
-    price: 18999,
-    gst: 18,
-    date: "2026-12-17",
-    payment: "Cash on Delivery",
-    paymentStatus: "Unpaid",
-    status: "Processing",
-  },
-  {
-    id: "SM-1003",
-    customer: "Ankit Das",
-    phone: "9876541230",
-    address: "Puri, Odisha",
-    product: "ClearAir 60cm Auto-Clean Chimney",
-    category: "Chimney",
-    image: "https://ventoraindia.com/cdn/shop/files/LuxChim_Chimney_60_cm_White_588x588_crop_center.png?v=1776625007",
-    quantity: 1,
-    price: 12999,
-    gst: 18,
-    date: "2026-12-16",
-    payment: "Card",
-    paymentStatus: "Paid",
-    status: "Shipped",
-  },
-  {
-    id: "SM-1004",
-    customer: "Sneha Nayak",
-    phone: "9876512345",
-    address: "Bhubaneswar, Odisha",
-    product: "FlameCraft 3 Burner Glass Cook Top",
-    category: "Cook Tops",
-    image: "https://nandilathgmart.com/wp-content/uploads/2025/04/Sera-70-1024x1024.jpg",
-    quantity: 1,
-    price: 5499,
-    gst: 18,
-    date: "2026-12-15",
-    payment: "UPI",
-    paymentStatus: "Paid",
-    status: "Delivered",
-  },
-  {
-    id: "SM-1005",
-    customer: "Amit Kumar",
-    phone: "9876545678",
-    address: "Khordha, Odisha",
-    product: "AquaPure Commercial RO 50 LPH",
-    category: "Commercial RO",
-    image: "https://d91ztqmtx7u1k.cloudfront.net/ClientContent/Images/ExtraLarge/commercial-reverse-osmosis-sys-20240605213503756.png",
-    quantity: 1,
-    price: 42999,
-    gst: 18,
-    date: "2026-12-14",
-    payment: "Bank Transfer",
-    paymentStatus: "Paid",
-    status: "Delivered",
-  },
-];
+const resolveImageUrl = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) return `${API_BASE}${url}`;
+  return url;
+};
+
+const normalizeOrder = (doc) => ({
+  _id: doc._id,
+  id: doc.orderId || doc._id,
+  customer: doc.customer || "",
+  phone: doc.phone || "",
+  address: doc.address || "",
+  product: doc.product || "",
+  category: doc.category || "",
+  image: resolveImageUrl(doc.image || ""),
+  quantity: Number(doc.quantity || 1),
+  price: Number(doc.price || 0),
+  gst: Number(doc.gst || 18),
+  date: doc.createdAt || doc.orderDate || new Date().toISOString(),
+  payment: doc.payment || "Razorpay",
+  paymentStatus: doc.paymentStatus || "Pending",
+  razorpayPaymentId: doc.razorpayPaymentId || "",
+  status: doc.status || "Pending",
+});
 
 const money = (amount) =>
   `₹${Number(amount || 0).toLocaleString("en-IN")}`;
@@ -226,7 +169,7 @@ function AnimatedCount({ value }) {
 }
 
 export default function Order() {
-  const [orders, setOrders] = useState(loadOrders);
+  const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [selectedId, setSelectedId] = useState(null);
@@ -238,12 +181,26 @@ export default function Order() {
   const selected = orders.find((order) => order.id === selectedId);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
-    } catch {
-      setToast("Unable to save orders on this device.");
-    }
-  }, [orders]);
+    const controller = new AbortController();
+
+    const fetchOrders = async () => {
+      try {
+        const res = await fetch(ORDERS_API, { signal: controller.signal });
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          throw new Error(json.message || "Failed to load orders.");
+        }
+        const list = Array.isArray(json.data) ? json.data : [];
+        setOrders(list.map(normalizeOrder));
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setToast(err.message || "Unable to connect to backend server.");
+      }
+    };
+
+    fetchOrders();
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -334,24 +291,54 @@ export default function Order() {
     });
   }, [orders, search, filter]);
 
-  const updateStatus = (id, status) => {
-    setOrders((previous) =>
-      previous.map((order) =>
-        order.id === id ? { ...order, status } : order
-      )
-    );
+  const updateStatus = async (id, status) => {
+    const target = orders.find((o) => o.id === id);
+    if (!target) return;
 
-    setToast("Order status updated successfully");
+    try {
+      const res = await fetch(`${ORDERS_API}/${target._id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to update order status.");
+      }
+      setOrders((previous) =>
+        previous.map((order) =>
+          order.id === id ? normalizeOrder(json.data) : order
+        )
+      );
+      setToast("Order status updated successfully");
+    } catch (err) {
+      setToast(err.message || "Unable to update status.");
+    }
   };
 
-  const updatePayment = (id, paymentStatus) => {
-    setOrders((previous) =>
-      previous.map((order) =>
-        order.id === id ? { ...order, paymentStatus } : order
-      )
-    );
+  const updatePayment = async (id, paymentStatus) => {
+    const target = orders.find((o) => o.id === id);
+    if (!target) return;
 
-    setToast("Payment status updated successfully");
+    try {
+      const res = await fetch(`${ORDERS_API}/${target._id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paymentStatus }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to update payment status.");
+      }
+      setOrders((previous) =>
+        previous.map((order) =>
+          order.id === id ? normalizeOrder(json.data) : order
+        )
+      );
+      setToast("Payment status updated successfully");
+    } catch (err) {
+      setToast(err.message || "Unable to update payment status.");
+    }
   };
 
   const resetFilters = () => {

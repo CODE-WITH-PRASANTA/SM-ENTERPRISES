@@ -25,6 +25,13 @@ import About from "./Pages/About/About";
 
 // Floating WhatsApp Button
 import FloatingIconform from "./component/FloatingIconform/FloatingIconform";
+import { ShopProvider } from "./context/ShopContext";
+import { AuthProvider } from "./context/AuthContext";
+import Wishlist from "./Pages/Wishlist/Wishlist";
+import Cart from "./Pages/Cart/Cart";
+import Auth from "./Pages/Auth/Auth";
+import Account from "./Pages/Account/Account";
+import OrderDetails from "./Pages/OrderDetails/OrderDetails";
 
 /* ========== AUTOMATIC SCROLL TO TOP ========== */
 
@@ -48,6 +55,8 @@ const App = () => {
   const [loading, setLoading] = useState(true);
 
   return (
+    <AuthProvider>
+    <ShopProvider>
     <BrowserRouter>
 
       {/* Automatically scroll to top on page change */}
@@ -78,6 +87,12 @@ const App = () => {
             <Route path="/water-report" element={<Waterreport />} />
 
             <Route path="/products" element={<Product />} />
+            <Route path="/product/:slug" element={<Product />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/login" element={<Auth />} />
+            <Route path="/account" element={<Account />} />
+            <Route path="/order/:id" element={<OrderDetails />} />
 
             <Route path="/faq" element={<FandQ />} />
 
@@ -94,6 +109,8 @@ const App = () => {
       </div>
 
     </BrowserRouter>
+    </ShopProvider>
+    </AuthProvider>
   );
 };
 

@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Eye,
   Pencil,
   Trash2,
   X,
   AlertTriangle,
-  Check,
   Package,
   Building2,
   IndianRupee,
@@ -13,41 +13,54 @@ import {
   Search,
   Tag,
   ShoppingBag,
+  Plus,
 } from "lucide-react";
 import "./ManageProduct.css";
 
-const SAMPLE = [
-  {
-    id: 1,
-    title: "Water Purifier",
-    company: "Sample Co",
-    price: 12000,
-    discountPrice: 10500,
-    quantity: 15,
-    image: "",
-  },
-  {
-    id: 2,
-    title: "Kitchen Chimney",
-    company: "Sample Co",
-    price: 18000,
-    discountPrice: 16000,
-    quantity: 8,
-    image: "",
-  },
-];
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const PRODUCTS_API = `${API_BASE}/api/products`;
 
-const EDIT_FIELDS = [
-  { name: "title", label: "Product Title", type: "text", wide: true },
-  { name: "company", label: "Company", type: "text", wide: true },
-  { name: "price", label: "Price (₹)", type: "number" },
-  { name: "discountPrice", label: "Discount Price (₹)", type: "number" },
-  { name: "quantity", label: "Quantity", type: "number", wide: true },
-];
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const resolveImageUrl = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) return `${API_BASE}${url}`;
+  return url;
+};
+
+const normalizeProduct = (doc) => {
+  const price = Number(doc.price || 0);
+  const finalPrice =
+    doc.finalPrice !== undefined && doc.finalPrice !== null
+      ? Number(doc.finalPrice)
+      : price;
+  const images = Array.isArray(doc.images)
+    ? doc.images.filter(Boolean).map(resolveImageUrl)
+    : [];
+
+  return {
+    id: doc._id || doc.id,
+    title: doc.title || "",
+    company: doc.company || "",
+    category: doc.category || "",
+    price,
+    discountPercent: Number(doc.discountPercent || 0),
+    discountPrice: finalPrice < price ? finalPrice : 0,
+    finalPrice,
+    quantity: Number(doc.quantity || 0),
+    description: doc.description || "",
+    highlights: Array.isArray(doc.highlights) ? doc.highlights : [],
+    specifications: doc.specifications || {},
+    images,
+    image: images[0] || "",
+  };
+};
 
 const HEADINGS = {
   view: { title: "Product Details", icon: Eye },
-  edit: { title: "Edit Product", icon: Pencil },
   delete: { title: "Delete Product", icon: AlertTriangle },
 };
 
@@ -56,26 +69,80 @@ const money = (n) =>
     ? `₹${Number(n).toLocaleString("en-IN")}`
     : "-";
 
-// Supports common image property names from Add Product.
+const shortId = (id) => String(id || "").slice(-6).toUpperCase();
+
+// Supports image arrays and legacy single-image property names.
 const getProductImage = (product) => {
   return (
     product?.image ||
+    product?.images?.[0] ||
     product?.imageUrl ||
     product?.productImage ||
     product?.photo ||
-    product?.product_image ||
     ""
   );
 };
 
 const ManageProducts = () => {
-  const [products, setProducts] = useState(SAMPLE);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState(() => location.state?.toast || "");
   const [search, setSearch] = useState("");
   const [modal, setModal] = useState(null);
-  const [draft, setDraft] = useState({});
-  const [error, setError] = useState("");
 
   const dialogRef = useRef(null);
+
+  // Clear router state so toast does not replay on refresh
+  useEffect(() => {
+    if (location.state?.toast) {
+      setToast(location.state.toast);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  // Auto-dismiss toast
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  // Fetch live products from backend
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchProducts = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(PRODUCTS_API, { signal: controller.signal });
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+          throw new Error(json.message || "Failed to load products.");
+        }
+
+        const raw = Array.isArray(json.data)
+          ? json.data
+          : Array.isArray(json.data?.items)
+          ? json.data.items
+          : [];
+
+        setProducts(raw.map(normalizeProduct));
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setToast(err.message || "Unable to connect to backend server.");
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    fetchProducts();
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -92,58 +159,43 @@ const ManageProducts = () => {
   }, [modal]);
 
   const open = (type, product) => {
-    setError("");
-    setDraft({ ...product });
+    if (type === "edit") {
+      navigate(`/admin/add-product/${product.id}`);
+      return;
+    }
     setModal({ type, product });
   };
 
   const close = () => setModal(null);
 
-  const change = (e) => {
-    const { name, value } = e.target;
+  const deleteProduct = async () => {
+    if (!modal?.product) return;
 
-    setDraft((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    try {
+      setDeleting(true);
+      const res = await fetch(`${PRODUCTS_API}/${modal.product.id}`, {
+        method: "DELETE",
+        headers: getAuthHeaders(),
+      });
+      const json = await res.json();
 
-    setError("");
-  };
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to delete product.");
+      }
 
-  const saveEdit = (e) => {
-    e.preventDefault();
-
-    if (Number(draft.discountPrice) > Number(draft.price)) {
-      setError("Discount price cannot be higher than the original price.");
-      return;
+      setProducts((prev) => prev.filter((p) => p.id !== modal.product.id));
+      setToast(`"${modal.product.title}" deleted successfully.`);
+      close();
+    } catch (err) {
+      setToast(err.message || "Unable to delete product.");
+      close();
+    } finally {
+      setDeleting(false);
     }
-
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === draft.id
-          ? {
-              ...draft,
-              price: Number(draft.price),
-              discountPrice: Number(draft.discountPrice || 0),
-              quantity: Number(draft.quantity),
-            }
-          : p
-      )
-    );
-
-    close();
-  };
-
-  const deleteProduct = () => {
-    setProducts((prev) =>
-      prev.filter((p) => p.id !== modal.product.id)
-    );
-
-    close();
   };
 
   const filtered = products.filter((p) =>
-    `${p.title} ${p.company}`
+    `${p.title} ${p.company} ${p.category}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
@@ -178,19 +230,48 @@ const ManageProducts = () => {
           </div>
         </div>
 
-        <div className="mp-search-box">
-          <Search size={19} />
+        <div className="mp-head-actions">
+          <div className="mp-search-box">
+            <Search size={17} />
 
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products or company..."
-            aria-label="Search products"
-          />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search products, company or category..."
+              aria-label="Search products"
+            />
+          </div>
+
+          <button
+            type="button"
+            className="mp-add-btn"
+            onClick={() => navigate("/admin/add-product")}
+          >
+            <Plus size={17} />
+            <span>Add Product</span>
+          </button>
         </div>
 
       </div>
+
+      {toast && (
+        <div
+          role="status"
+          style={{
+            marginBottom: 16,
+            padding: "12px 16px",
+            borderRadius: 12,
+            background: "#eff6ff",
+            border: "1px solid rgba(14, 165, 233, 0.4)",
+            color: "#0b4fa8",
+            fontSize: 13.5,
+            fontWeight: 600,
+          }}
+        >
+          {toast}
+        </div>
+      )}
 
       {/* PRODUCT SUMMARY */}
       <div className="mp-summary">
@@ -254,7 +335,7 @@ const ManageProducts = () => {
           </div>
 
           <span className="mp-count">
-            {filtered.length} Products
+            {filtered.length} {filtered.length === 1 ? "Product" : "Products"}
           </span>
         </div>
 
@@ -309,8 +390,15 @@ const ManageProducts = () => {
                       <span>{p.company}</span>
                     </div>
 
+                    {p.category && (
+                      <div className="mp-company" style={{ marginTop: 2 }}>
+                        <Tag size={13} />
+                        <span>{p.category}</span>
+                      </div>
+                    )}
+
                     <span className="mp-product-id">
-                      ID: #{String(p.id).padStart(4, "0")}
+                      ID: #{shortId(p.id)}
                     </span>
 
                   </div>
@@ -426,8 +514,18 @@ const ManageProducts = () => {
 
         </div>
 
-        {/* EMPTY STATE */}
-        {filtered.length === 0 && (
+        {/* LOADING / EMPTY STATE */}
+        {loading && (
+          <div className="mp-empty">
+            <div className="mp-empty-icon">
+              <Package size={35} />
+            </div>
+            <h3>Loading Products...</h3>
+            <p>Fetching latest products from database.</p>
+          </div>
+        )}
+
+        {!loading && filtered.length === 0 && (
           <div className="mp-empty">
 
             <div className="mp-empty-icon">
@@ -540,8 +638,13 @@ const ManageProducts = () => {
                   </div>
 
                   <div className="mp-view-info">
+                    <span>Category</span>
+                    <strong>{product.category || "-"}</strong>
+                  </div>
+
+                  <div className="mp-view-info">
                     <span>Product ID</span>
-                    <strong>#{product.id}</strong>
+                    <strong>#{shortId(product.id)}</strong>
                   </div>
 
                 </div>
@@ -566,63 +669,6 @@ const ManageProducts = () => {
 
                 </footer>
               </>
-            )}
-
-            {/* EDIT PRODUCT */}
-            {modal.type === "edit" && (
-              <form onSubmit={saveEdit}>
-
-                <div className="mp-body mp-fields">
-
-                  {EDIT_FIELDS.map((f) => (
-                    <label
-                      key={f.name}
-                      className={f.wide ? "is-wide" : ""}
-                    >
-
-                      {f.label}
-
-                      <input
-                        name={f.name}
-                        type={f.type}
-                        min={f.type === "number" ? 0 : undefined}
-                        step={f.type === "number" ? "any" : undefined}
-                        value={draft[f.name] ?? ""}
-                        onChange={change}
-                        required={f.name !== "discountPrice"}
-                      />
-
-                    </label>
-                  ))}
-
-                  {error && (
-                    <p className="mp-error is-wide">
-                      {error}
-                    </p>
-                  )}
-
-                </div>
-
-                <footer className="mp-foot">
-
-                  <button
-                    type="button"
-                    onClick={close}
-                  >
-                    Cancel
-                  </button>
-
-                  <button
-                    type="submit"
-                    className="mp-primary"
-                  >
-                    <Check size={16} />
-                    Save Changes
-                  </button>
-
-                </footer>
-
-              </form>
             )}
 
             {/* DELETE PRODUCT */}
@@ -658,9 +704,10 @@ const ManageProducts = () => {
                     type="button"
                     className="mp-delete"
                     onClick={deleteProduct}
+                    disabled={deleting}
                   >
                     <Trash2 size={15} />
-                    Delete Product
+                    {deleting ? "Deleting..." : "Delete Product"}
                   </button>
 
                 </footer>

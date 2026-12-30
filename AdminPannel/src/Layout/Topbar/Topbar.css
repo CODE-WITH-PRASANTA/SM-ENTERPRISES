@@ -9,38 +9,27 @@
   z-index: 900;
   width: 100%;
   height: var(--sxa-topbar-h);
+  box-sizing: border-box;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 
-  padding: 0 32px; /* matches .sxa-content */
+  padding: 0 28px;
 
-  background: rgba(255, 255, 255, 0.86);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border-bottom: 1px solid var(--sxa-line);
+  background: rgba(255, 255, 255, 0.96);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border-bottom: 1px solid rgba(11, 79, 168, 0.12);
+  box-shadow: 0 4px 20px rgba(10, 42, 94, 0.04);
 
   font-family: var(--sxa-font-ui);
 }
 
-/* sky-blue accent line along the bottom */
+/* disable offset double line so the seam joins cleanly with the sidebar */
 .sxa-topbar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(11, 79, 168, 0.2),
-    rgba(56, 189, 248, 0.9) 45%,
-    rgba(14, 165, 233, 0.9) 70%,
-    rgba(11, 79, 168, 0.2)
-  );
-  pointer-events: none;
+  content: none;
 }
 
 .sxa-topbar-left,
@@ -66,30 +55,33 @@
 ========================================= */
 
 .sxa-toggle {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
 
   display: grid;
   place-items: center;
 
-  border: 1px solid rgba(11, 79, 168, 0.28);
-  border-radius: 14px;
-  background: linear-gradient(145deg, #ffffff, #dff0fd);
+  border: 1px solid rgba(11, 79, 168, 0.14);
+  border-radius: 11px;
+  background: #f5f9ff;
   color: var(--sxa-navy);
   cursor: pointer;
 
   -webkit-tap-highlight-color: transparent;
 
   transition:
-    background 0.25s ease,
-    box-shadow 0.3s ease,
-    transform 0.3s var(--sxa-ease);
+    background 0.22s ease,
+    border-color 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s var(--sxa-ease);
 }
 
 .sxa-toggle:hover {
-  background: var(--sxa-sky-grad);
-  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.35);
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.18);
   transform: translateY(-1px);
 }
 
@@ -451,32 +443,34 @@
 .sxa-icon-btn {
   position: relative;
 
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
 
   display: grid;
   place-items: center;
 
-  border: 1px solid rgba(11, 79, 168, 0.24);
-  border-radius: 15px;
-  background: rgba(255, 255, 255, 0.8);
-  color: var(--sxa-blue);
+  border: 1px solid rgba(11, 79, 168, 0.14);
+  border-radius: 11px;
+  background: #f5f9ff;
+  color: var(--sxa-navy);
   cursor: pointer;
 
   -webkit-tap-highlight-color: transparent;
 
   transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    border-color 0.25s ease,
-    transform 0.3s var(--sxa-ease);
+    background 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s var(--sxa-ease);
 }
 
 .sxa-icon-btn:hover,
 .sxa-icon-btn.is-active {
-  background: linear-gradient(145deg, #e0f2fe, #b6e1fb);
-  border-color: rgba(14, 165, 233, 0.6);
-  color: var(--sxa-navy);
+  background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+  border-color: rgba(14, 165, 233, 0.45);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.18);
+  color: var(--sxa-navy-deep);
 }
 
 .sxa-icon-btn:hover svg {
@@ -675,35 +669,37 @@
 ========================================= */
 
 .sxa-profile-btn {
-  height: 44px;
+  height: 42px;
 
   display: flex;
   align-items: center;
   gap: 10px;
 
-  padding: 3px 10px 3px 4px;
+  padding: 3px 12px 3px 4px;
 
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background: transparent;
+  border: 1px solid rgba(11, 79, 168, 0.12);
+  border-radius: 12px;
+  background: #f5f9ff;
   cursor: pointer;
 
   -webkit-tap-highlight-color: transparent;
 
   transition:
-    background 0.25s ease,
-    border-color 0.25s ease;
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.25s ease;
 }
 
 .sxa-profile-btn:hover,
 .sxa-profile-btn.is-active {
-  background: rgba(255, 255, 255, 0.85);
-  border-color: rgba(14, 165, 233, 0.5);
+  background: #ffffff;
+  border-color: rgba(14, 165, 233, 0.4);
+  box-shadow: 0 4px 14px rgba(10, 42, 94, 0.08);
 }
 
 .sxa-avatar {
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
 
   display: grid;

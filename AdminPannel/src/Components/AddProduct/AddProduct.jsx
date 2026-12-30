@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import "tinymce/tinymce";
 import "tinymce/models/dom";
 import "tinymce/themes/silver";
@@ -11,8 +12,26 @@ import { Editor } from "@tinymce/tinymce-react";
 import { Plus, Trash2, UploadCloud, X } from "lucide-react";
 import "./AddProduct.css";
 
-// Apni categories yahan likho
-const CATEGORIES = ["Water Purifier", "Kitchen Chimney", "Geyser", "Cooktop", "Other"];
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const PRODUCTS_API = `${API_BASE}/api/products`;
+const CATEGORIES_API = `${API_BASE}/api/categories?status=Active`;
+
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+const resolveImageUrl = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) return `${API_BASE}${url}`;
+  return url;
+};
+
+const stripHtml = (html = "") =>
+  String(html)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 const EMPTY = {
   title: "",
@@ -31,9 +50,18 @@ const MAX_PHOTOS = 5;
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
 
 const AddProduct = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const isEditMode = Boolean(id);
+
   const [form, setForm] = useState(EMPTY);
+  const [categories, setCategories] = useState([]);
+  const [categoriesLoading, setCategoriesLoading] = useState(true);
+  const [loadingProduct, setLoadingProduct] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [highlights, setHighlights] = useState([{ id: 0, text: "" }]);
-  const [photos, setPhotos] = useState([]);
+  const [existingPhotos, setExistingPhotos] = useState([]); // { path, url }
+  const [photos, setPhotos] = useState([]); // { id, file, url }
   const [description, setDescription] = useState("");
   const [message, setMessage] = useState(null);
   const descriptionText = useRef("");
@@ -41,6 +69,110 @@ const AddProduct = () => {
   const photosRef = useRef(photos);
 
   photosRef.current = photos;
+
+  const totalPhotos = existingPhotos.length + photos.length;
+
+  // Fetch published categories dynamically from backend
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadCategories = async () => {
+      try {
+        setCategoriesLoading(true);
+        const res = await fetch(CATEGORIES_API, { signal: controller.signal });
+        const json = await res.json();
+
+        if (!res.ok || !json.success) {
+          throw new Error(json.message || "Unable to load categories.");
+        }
+
+        const list = Array.isArray(json.data) ? json.data : [];
+        setCategories(list);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setMessage({
+          type: "error",
+          text: err.message || "Failed to load categories from backend.",
+        });
+      } finally {
+        if (!controller.signal.aborted) setCategoriesLoading(false);
+      }
+    };
+
+    loadCategories();
+    return () => controller.abort();
+  }, []);
+
+  // Fetch existing product when in Edit mode
+  useEffect(() => {
+    if (!isEditMode) {
+      setExistingPhotos([]);
+      setForm(EMPTY);
+      setHighlights([{ id: nextId.current++, text: "" }]);
+      setDescription("");
+      descriptionText.current = "";
+      return;
+    }
+
+    const controller = new AbortController();
+
+    const loadProduct = async () => {
+      try {
+        setLoadingProduct(true);
+        setMessage(null);
+
+        const res = await fetch(`${PRODUCTS_API}/${id}`, {
+          signal: controller.signal,
+        });
+        const json = await res.json();
+
+        if (!res.ok || !json.success || !json.data) {
+          throw new Error(json.message || "Product not found.");
+        }
+
+        const p = json.data;
+        setForm({
+          title: p.title || "",
+          company: p.company || "",
+          category: p.category || "",
+          price: p.price ?? "",
+          discountPercent: p.discountPercent ?? "",
+          quantity: p.quantity ?? "",
+          power: p.specifications?.power || "",
+          capacity: p.specifications?.capacity || "",
+          technology: p.specifications?.technology || "",
+          warranty: p.specifications?.warranty || "",
+        });
+
+        setDescription(p.description || "");
+        descriptionText.current = stripHtml(p.description || "");
+
+        const loadedHighlights = Array.isArray(p.highlights) && p.highlights.length > 0
+          ? p.highlights.map((text) => ({ id: nextId.current++, text }))
+          : [{ id: nextId.current++, text: "" }];
+        setHighlights(loadedHighlights);
+
+        const loadedPhotos = Array.isArray(p.images)
+          ? p.images.filter(Boolean).map((imgPath) => ({
+              path: imgPath,
+              url: resolveImageUrl(imgPath),
+            }))
+          : [];
+        setExistingPhotos(loadedPhotos);
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        setMessage({
+          type: "error",
+          text: err.message || "Failed to load product details.",
+        });
+      } finally {
+        if (!controller.signal.aborted) setLoadingProduct(false);
+      }
+    };
+
+    loadProduct();
+    return () => controller.abort();
+  }, [id, isEditMode]);
 
   // Page band hone par preview memory free karo
   useEffect(
@@ -63,7 +195,8 @@ const AddProduct = () => {
     const valid = files.filter(
       (f) => f.type.startsWith("image/") && f.size <= MAX_SIZE
     );
-    const accepted = valid.slice(0, MAX_PHOTOS - photos.length);
+    const remaining = Math.max(MAX_PHOTOS - existingPhotos.length - photos.length, 0);
+    const accepted = valid.slice(0, remaining);
 
     setPhotos((prev) => [
       ...prev,
@@ -79,6 +212,10 @@ const AddProduct = () => {
         ? { type: "error", text: "Only images up to 5 MB, maximum 5 photos." }
         : null
     );
+  };
+
+  const removeExistingPhoto = (imgPath) => {
+    setExistingPhotos((prev) => prev.filter((p) => p.path !== imgPath));
   };
 
   const removePhoto = (photo) => {
@@ -105,40 +242,81 @@ const AddProduct = () => {
     setMessage(null);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     const error =
       (!form.title.trim() || !form.company.trim()) && "Enter a title and company."
+      || (!form.category && "Choose a category.")
       || (!descriptionText.current.trim() && "Enter a product description.")
-      || (photos.length === 0 && "Upload at least one photo.");
+      || (totalPhotos === 0 && "Upload at least one photo.");
 
     if (error) {
       setMessage({ type: "error", text: error });
       return;
     }
 
-    const product = {
-      title: form.title.trim(),
-      company: form.company.trim(),
-      category: form.category,
-      price,
-      discountPercent: percent,
-      finalPrice: Number(finalPrice.toFixed(2)),
-      quantity: Number(form.quantity),
-      description,
-      highlights: highlights.map((h) => h.text.trim()).filter(Boolean),
-      specifications: {
-        power: form.power.trim(),
-        capacity: form.capacity.trim(),
-        technology: form.technology.trim(),
-        warranty: form.warranty.trim(),
-      },
-      photos: photos.map((p) => p.file),
+    const cleanHighlights = highlights.map((h) => h.text.trim()).filter(Boolean);
+    const specifications = {
+      power: form.power.trim(),
+      capacity: form.capacity.trim(),
+      technology: form.technology.trim(),
+      warranty: form.warranty.trim(),
     };
 
-    console.log(product); // Yahan API call karo
-    setMessage({ type: "success", text: "Form is valid. Connect your API to save it." });
+    const formData = new FormData();
+    formData.append("title", form.title.trim());
+    formData.append("company", form.company.trim());
+    formData.append("category", form.category);
+    formData.append("price", String(price));
+    formData.append("discountPercent", String(percent));
+    formData.append("quantity", String(Number(form.quantity) || 0));
+    formData.append("description", description);
+    formData.append("highlights", JSON.stringify(cleanHighlights));
+    formData.append("specifications", JSON.stringify(specifications));
+    if (isEditMode) {
+      formData.append(
+        "images",
+        JSON.stringify(existingPhotos.map((p) => p.path))
+      );
+    }
+    photos.forEach((p) => {
+      formData.append("photos", p.file);
+    });
+
+    try {
+      setSaving(true);
+      setMessage(null);
+
+      const endpoint = isEditMode ? `${PRODUCTS_API}/${id}` : PRODUCTS_API;
+
+      const res = await fetch(endpoint, {
+        method: isEditMode ? "PUT" : "POST",
+        headers: getAuthHeaders(),
+        body: formData,
+      });
+
+      const json = await res.json();
+
+      if (!res.ok || !json.success) {
+        throw new Error(
+          json.message || (isEditMode ? "Failed to update product." : "Failed to save product.")
+        );
+      }
+
+      const successToast = isEditMode
+        ? `"${json.data.title}" updated successfully.`
+        : `"${json.data.title}" added successfully.`;
+
+      navigate("/admin/manage-products", { state: { toast: successToast } });
+    } catch (err) {
+      setMessage({
+        type: "error",
+        text: err.message || "Unable to save product.",
+      });
+    } finally {
+      setSaving(false);
+    }
   };
 
   const field = (name, label, props) => (
@@ -156,9 +334,23 @@ const AddProduct = () => {
 
   return (
     <div className="ap-page">
-      <h1>Add Product</h1>
+      <div className="ap-head">
+        <div>
+          <h1>{isEditMode ? "Edit Product" : "Add Product"}</h1>
+          <p className="ap-subtitle">
+            {isEditMode
+              ? "Update product details, pricing, specifications, and photos."
+              : "Add a new product with pricing, specifications, and photos."}
+          </p>
+        </div>
+      </div>
 
-      <form className="ap-layout" onSubmit={handleSubmit}>
+      {loadingProduct ? (
+        <div className="ap-card">
+          <p className="ap-message">Loading product details...</p>
+        </div>
+      ) : (
+      <form id="ap-product-form" className="ap-layout" onSubmit={handleSubmit}>
         <div className="ap-column">
           <section className="ap-card">
             <h2>Basic details</h2>
@@ -172,11 +364,20 @@ const AddProduct = () => {
                   name="category"
                   value={form.category}
                   onChange={handleChange}
+                  disabled={categoriesLoading}
                   required
                 >
-                  <option value="">Choose a category</option>
-                  {CATEGORIES.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                  <option value="">
+                    {categoriesLoading
+                      ? "Loading categories..."
+                      : categories.length === 0
+                      ? "No published categories found"
+                      : "Choose a category"}
+                  </option>
+                  {categories.map((c) => (
+                    <option key={c._id || c.id || c.slug} value={c.name}>
+                      {c.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -193,7 +394,7 @@ const AddProduct = () => {
                 descriptionText.current = editor.getContent({ format: "text" });
               }}
               init={{
-                height: 320,
+                height: 240,
                 menubar: false,
                 plugins: "lists",
                 toolbar: "undo redo | blocks | bold italic underline | bullist numlist",
@@ -244,6 +445,37 @@ const AddProduct = () => {
               <Plus size={16} /> Add highlight
             </button>
           </section>
+
+          <div className="ap-footer">
+            {message && (
+              <p className={`ap-message is-${message.type}`} role="status">
+                {message.text}
+              </p>
+            )}
+            <button type="submit" className="ap-btn ap-primary" disabled={saving}>
+              {saving
+                ? isEditMode
+                  ? "Updating..."
+                  : "Saving..."
+                : isEditMode
+                ? "Update Product"
+                : "Save Product"}
+            </button>
+            {isEditMode ? (
+              <button
+                type="button"
+                className="ap-btn"
+                onClick={() => navigate("/admin/manage-products")}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+            ) : (
+              <button type="button" className="ap-btn" onClick={resetForm} disabled={saving}>
+                Clear form
+              </button>
+            )}
+          </div>
         </div>
 
         <aside className="ap-column">
@@ -271,8 +503,20 @@ const AddProduct = () => {
               />
             </label>
 
-            {photos.length > 0 && (
+            {(existingPhotos.length > 0 || photos.length > 0) && (
               <div className="ap-photos">
+                {existingPhotos.map((photo) => (
+                  <figure key={photo.path}>
+                    <img src={photo.url} alt="Product photo" />
+                    <button
+                      type="button"
+                      onClick={() => removeExistingPhoto(photo.path)}
+                      aria-label="Remove existing photo"
+                    >
+                      <X size={14} />
+                    </button>
+                  </figure>
+                ))}
                 {photos.map((photo) => (
                   <figure key={photo.id}>
                     <img src={photo.url} alt={photo.file.name} />
@@ -300,21 +544,8 @@ const AddProduct = () => {
             {field("quantity", "Quantity", { type: "number", min: 0, step: 1, required: true })}
           </section>
         </aside>
-
-        <div className="ap-footer">
-          {message && (
-            <p className={`ap-message is-${message.type}`} role="status">
-              {message.text}
-            </p>
-          )}
-          <button type="button" className="ap-btn" onClick={resetForm}>
-            Clear form
-          </button>
-          <button type="submit" className="ap-btn ap-primary">
-            Add product
-          </button>
-        </div>
       </form>
+      )}
     </div>
   );
 };

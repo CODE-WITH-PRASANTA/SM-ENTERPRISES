@@ -1210,3 +1210,235 @@
     transition: none !important;
   }
 }
+
+/* ================= PUBLISH TOGGLE ================= */
+
+.cat-publish-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 5px;
+  border: 1px solid rgba(11, 79, 168, 0.14);
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.cat-publish-toggle:hover:not(:disabled) {
+  border-color: rgba(14, 165, 233, 0.45);
+  background: #f0f9ff;
+}
+
+.cat-publish-toggle:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.cat-publish-track {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.22s ease;
+}
+
+.cat-publish-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cat-publish-toggle.is-published {
+  border-color: rgba(14, 165, 233, 0.35);
+  background: #eff6ff;
+  color: #0b4fa8;
+}
+
+.cat-publish-toggle.is-published .cat-publish-track {
+  background: linear-gradient(135deg, #0ea5e9, #0b4fa8);
+}
+
+.cat-publish-toggle.is-published .cat-publish-thumb {
+  transform: translateX(15px);
+}
+
+.cat-publish-label {
+  white-space: nowrap;
+}
+
+/* ================= AUTO SLUG & IMAGE UPLOAD ================= */
+
+.cat-slug-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cat-auto-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0b4fa8;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.cat-slug-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.cat-slug-input-wrap input {
+  width: 100%;
+  padding-right: 36px;
+}
+
+.cat-slug-reset {
+  position: absolute;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #0b4fa8;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cat-slug-reset:hover {
+  background: #dbeafe;
+}
+
+.cat-file-hidden {
+  display: none;
+}
+
+.cat-upload-dropzone {
+  width: 100%;
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px dashed rgba(11, 79, 168, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f8fbff, #f0f7ff);
+  color: #0a2a5e;
+  cursor: pointer;
+  transition: border-color 0.22s ease, background 0.22s ease, transform 0.2s ease;
+}
+
+.cat-upload-dropzone:hover {
+  border-color: #0ea5e9;
+  background: linear-gradient(180deg, #f0f9ff, #e0f2fe);
+  transform: translateY(-1px);
+}
+
+.cat-upload-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #0b4fa8;
+  box-shadow: 0 4px 12px rgba(11, 79, 168, 0.12);
+}
+
+.cat-upload-dropzone strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cat-upload-dropzone small {
+  color: #64748b;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.cat-upload-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(11, 79, 168, 0.16);
+  border-radius: 14px;
+  background: #f8fbff;
+}
+
+.cat-upload-preview img {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(11, 79, 168, 0.12);
+  background: #ffffff;
+}
+
+.cat-upload-preview-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cat-upload-file-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0a2a5e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cat-upload-preview-actions > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cat-upload-btn-sm {
+  height: 32px !important;
+  padding: 0 11px !important;
+  font-size: 12px !important;
+  border-radius: 9px !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cat-danger-ghost {
+  border: 1px solid rgba(220, 38, 38, 0.24);
+  background: #fef2f2;
+  color: #b91c1c;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cat-danger-ghost:hover {
+  background: #fee2e2;
+  border-color: rgba(220, 38, 38, 0.45);
+}

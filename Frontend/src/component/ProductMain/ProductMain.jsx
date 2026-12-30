@@ -1,5 +1,79 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Heart,
+  Search,
+  ShieldCheck,
+  ShoppingCart,
+  X,
+  Zap,
+} from "lucide-react";
+import { useShop } from "../../context/ShopContext";
 import "./ProductMain.css";
+
+/* ---------------- API CONFIGURATION ---------------- */
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+
+const resolveImageUrl = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) return `${API_BASE}${url}`;
+  return url;
+};
+
+const toSlug = (value = "") =>
+  String(value)
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-");
+
+const stripHtml = (html = "") =>
+  String(html)
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+const normalizeApiProduct = (doc) => {
+  const mrp = Number(doc.price || 0);
+  const price =
+    doc.finalPrice !== undefined && doc.finalPrice !== null
+      ? Number(doc.finalPrice)
+      : mrp;
+  const images = Array.isArray(doc.images) && doc.images.length > 0
+    ? doc.images.filter(Boolean).map(resolveImageUrl)
+    : [FALLBACK_IMAGE];
+
+  const rawSpecs = doc.specifications || {};
+  const specs = {};
+  if (rawSpecs.power) specs.Power = rawSpecs.power;
+  if (rawSpecs.capacity) specs.Capacity = rawSpecs.capacity;
+  if (rawSpecs.technology) specs.Technology = rawSpecs.technology;
+  if (rawSpecs.mounting) specs.Mounting = rawSpecs.mounting;
+
+  const name = doc.title || doc.name || "";
+  return {
+    id: String(doc._id || doc.id),
+    slug: toSlug(name) || String(doc._id || doc.id),
+    name,
+    company: doc.company || "",
+    category: doc.categorySlug || toSlug(doc.category || ""),
+    categoryName: doc.category || "",
+    price,
+    mrp: mrp >= price ? mrp : price,
+    rating: Number(doc.rating || 4.5),
+    ratingCount: Number(doc.ratingCount || 0),
+    stock: Number(doc.quantity ?? doc.stock ?? 0),
+    images,
+    highlights: Array.isArray(doc.highlights) ? doc.highlights.filter(Boolean) : [],
+    specs,
+    warranty: rawSpecs.warranty || "1 Year Manufacturer Warranty",
+    description: stripHtml(doc.description || ""),
+  };
+};
 
 /* ---------------- CATEGORIES ---------------- */
 
@@ -408,14 +482,30 @@ function Price({ price, mrp, big = false }) {
 
 /* ---------------- PRODUCT CARD ---------------- */
 
-function ProductCard({ product, onOpen }) {
+function ProductCard({
+  product,
+  onOpen,
+  inCartQty = 0,
+  wishlisted = false,
+  onAddToCart,
+  onUpdateQty,
+  onToggleWishlist,
+}) {
   const saved = discount(product.price, product.mrp);
+  const inStock = product.stock > 0;
 
   return (
-    <button
-      type="button"
+    <article
       className="ProductMain__card"
       onClick={() => onOpen(product.id)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onOpen(product.id);
+        }
+      }}
     >
       <div className="ProductMain__card-img">
         <img
@@ -428,6 +518,19 @@ function ProductCard({ product, onOpen }) {
         {saved > 0 && (
           <i>{saved}% OFF</i>
         )}
+
+        <button
+          type="button"
+          className={`ProductMain__card-wish ${wishlisted ? "is-active" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleWishlist(product);
+          }}
+          aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+          title={wishlisted ? "Saved in wishlist" : "Save to wishlist"}
+        >
+          <Heart size={15} fill={wishlisted ? "currentColor" : "none"} />
+        </button>
       </div>
 
       <div className="ProductMain__card-body">
@@ -454,60 +557,166 @@ function ProductCard({ product, onOpen }) {
             Out of stock
           </small>
         )}
+
+        <div
+          className="ProductMain__card-footer"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {inCartQty > 0 ? (
+            <div className="ProductMain__card-counter" aria-label="Cart quantity">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => onUpdateQty(product, inCartQty - 1)}
+              >
+                −
+              </button>
+              <strong>{inCartQty}</strong>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                disabled={inCartQty >= product.stock}
+                onClick={() => onUpdateQty(product, inCartQty + 1)}
+              >
+                +
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="ProductMain__card-cart-btn"
+              disabled={!inStock}
+              onClick={() => onAddToCart(product, 1)}
+            >
+              <ShoppingCart size={14} />
+              <span>{inStock ? "Add to Cart" : "Out of Stock"}</span>
+            </button>
+          )}
+        </div>
       </div>
-    </button>
+    </article>
   );
 }
 
 /* ---------------- MAIN COMPONENT ---------------- */
 
 export default function ProductMain({
-  products = SAMPLE_PRODUCTS,
-  categories = CATEGORIES,
+  products: productsProp,
+  categories: categoriesProp,
   onAddToCart,
   onBuyNow,
   onCartClick,
 }) {
+  const [products, setProducts] = useState(() => productsProp || []);
+  const [categories, setCategories] = useState(
+    () => categoriesProp || [{ slug: "all", label: "All Products" }]
+  );
+  const [loading, setLoading] = useState(!productsProp);
+
+  const navigate = useNavigate();
+  const { slug: routeSlug } = useParams();
+  const {
+    cart,
+    addToCart: addItemToCart,
+    updateCartQty: setItemCartQty,
+    toggleWishlist,
+    isWishlisted,
+  } = useShop();
+
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("relevance");
 
-  const [activeId, setActiveId] = useState(
-    getIdFromHash
-  );
-
-  const [cart, setCart] = useState([]);
   const [toast, setToast] = useState("");
   const [imgIndex, setImgIndex] = useState(0);
-  const [qty, setQty] = useState(1);
+  const [galleryPaused, setGalleryPaused] = useState(false);
 
-  /* ---------------- HASH NAVIGATION ---------------- */
+  const activeId = routeSlug || null;
+
+  /* ---------------- FETCH LIVE DATA FROM DB ---------------- */
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setActiveId(getIdFromHash());
-      setImgIndex(0);
-      setQty(1);
+    if (productsProp && categoriesProp) {
+      setProducts(productsProp);
+      setCategories(categoriesProp);
+      setLoading(false);
+      return;
+    }
 
-      window.scrollTo({
-        top: 0,
-        left: 0,
-        behavior: "instant",
-      });
+    const controller = new AbortController();
+
+    const fetchCatalog = async () => {
+      try {
+        setLoading(true);
+        const [catRes, prodRes] = await Promise.all([
+          fetch(`${API_BASE}/api/categories?status=Active`, {
+            signal: controller.signal,
+          }),
+          fetch(`${API_BASE}/api/products?status=Active&limit=100`, {
+            signal: controller.signal,
+          }),
+        ]);
+
+        if (catRes.ok) {
+          const catJson = await catRes.json();
+          const apiCats = Array.isArray(catJson.data) ? catJson.data : [];
+          // Include all published categories even if they have 0 products
+          setCategories([
+            { slug: "all", label: "All Products" },
+            ...apiCats.map((c) => ({
+              slug: c.slug || toSlug(c.name),
+              label: c.name,
+            })),
+          ]);
+        }
+
+        if (prodRes.ok) {
+          const prodJson = await prodRes.json();
+          const rawProds = Array.isArray(prodJson.data)
+            ? prodJson.data
+            : Array.isArray(prodJson.data?.items)
+            ? prodJson.data.items
+            : [];
+          setProducts(rawProds.map(normalizeApiProduct));
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+        console.error("Failed to fetch catalog:", err);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
     };
 
-    window.addEventListener(
-      "hashchange",
-      handleHashChange
-    );
+    fetchCatalog();
+    return () => controller.abort();
+  }, [productsProp, categoriesProp]);
 
-    return () => {
-      window.removeEventListener(
-        "hashchange",
-        handleHashChange
-      );
-    };
-  }, []);
+  /* ---------------- AUTO-SLIDE GALLERY IMAGES ---------------- */
+
+  const activeGalleryLen = routeSlug
+    ? products.find((p) => {
+        const decoded = decodeURIComponent(routeSlug).toLowerCase();
+        return (
+          (p.slug || toSlug(p.name)).toLowerCase() === decoded ||
+          String(p.id).toLowerCase() === decoded
+        );
+      })?.images?.length || 0
+    : 0;
+
+  useEffect(() => {
+    if (!routeSlug || activeGalleryLen <= 1 || galleryPaused) return;
+    const timer = window.setInterval(() => {
+      setImgIndex((prev) => (prev + 1) % activeGalleryLen);
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [routeSlug, activeGalleryLen, galleryPaused]);
+
+  /* ---------------- ROUTE RESET ON SLUG CHANGE ---------------- */
+
+  useEffect(() => {
+    setImgIndex(0);
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [routeSlug]);
 
   /* ---------------- TOAST AUTO HIDE ---------------- */
 
@@ -524,36 +733,15 @@ export default function ProductMain({
   /* ---------------- OPEN PRODUCT ---------------- */
 
   const openProduct = (id) => {
-    const productId = String(id);
-
-    setActiveId(productId);
-    setImgIndex(0);
-    setQty(1);
-
-    window.location.hash =
-      `/product/${encodeURIComponent(productId)}`;
-
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant",
-    });
+    const found = products.find((p) => String(p.id) === String(id));
+    const targetSlug = found ? (found.slug || toSlug(found.name) || found.id) : String(id);
+    navigate(`/product/${encodeURIComponent(targetSlug)}`);
   };
 
   /* ---------------- BACK TO PRODUCTS ---------------- */
 
   const goBack = () => {
-    setActiveId(null);
-    setImgIndex(0);
-    setQty(1);
-
-    window.location.hash = "";
-
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant",
-    });
+    navigate("/products");
   };
 
   /* ---------------- CART ---------------- */
@@ -564,36 +752,24 @@ export default function ProductMain({
   );
 
   const addToCart = (product, quantity = 1) => {
-    setCart((previous) => {
-      const existing = previous.find(
-        (item) => item.id === product.id
-      );
-
-      if (existing) {
-        return previous.map((item) =>
-          item.id === product.id
-            ? {
-                ...item,
-                qty: item.qty + quantity,
-              }
-            : item
-        );
-      }
-
-      return [
-        ...previous,
-        {
-          id: product.id,
-          qty: quantity,
-        },
-      ];
-    });
-
+    addItemToCart(product, quantity);
     setToast("Product added to cart");
 
     if (onAddToCart) {
       onAddToCart(product, quantity);
     }
+  };
+
+  const updateCartQty = (product, nextQty) => {
+    setItemCartQty(product.id, nextQty);
+    if (nextQty <= 0) {
+      setToast("Removed from cart");
+    }
+  };
+
+  const handleToggleWishlist = (product) => {
+    const added = toggleWishlist(product);
+    setToast(added ? "Added to wishlist" : "Removed from wishlist");
   };
 
   /* ---------------- BUY NOW ---------------- */
@@ -602,7 +778,10 @@ export default function ProductMain({
     if (onBuyNow) {
       onBuyNow(product, quantity);
     } else {
-      setToast("Checkout callback is not connected yet");
+      if (!cart.some((i) => i.id === String(product.id))) {
+        addItemToCart(product, quantity);
+      }
+      navigate("/cart");
     }
   };
 
@@ -653,10 +832,14 @@ export default function ProductMain({
 
   /* ---------------- ACTIVE PRODUCT ---------------- */
 
-  const activeProduct = activeId
-    ? products.find(
-        (product) => String(product.id) === activeId
-      )
+  const activeProduct = routeSlug
+    ? products.find((product) => {
+        const decoded = decodeURIComponent(routeSlug).toLowerCase();
+        return (
+          (product.slug || toSlug(product.name)).toLowerCase() === decoded ||
+          String(product.id).toLowerCase() === decoded
+        );
+      })
     : null;
 
   /* ---------------- SIMILAR PRODUCTS ---------------- */
@@ -682,73 +865,20 @@ export default function ProductMain({
     ].slice(0, 6);
   }, [activeProduct, products]);
 
-  /* ---------------- SHARED TOPBAR ---------------- */
-
-  const topbar = (
-    <header className="ProductMain__topbar">
-      {activeId ? (
-        <button
-          type="button"
-          className="ProductMain__icon-btn"
-          onClick={goBack}
-          aria-label="Back to products"
-        >
-          ←
-        </button>
-      ) : (
-        <div className="ProductMain__logo">
-          SM
-          <span>ENTERPRISE</span>
-        </div>
-      )}
-
-      {!activeId && (
-        <input
-          className="ProductMain__search"
-          type="search"
-          placeholder="Search products..."
-          value={search}
-          onChange={(event) =>
-            setSearch(event.target.value)
-          }
-        />
-      )}
-
-      {activeId && (
-        <div className="ProductMain__topbar-title">
-          Product Details
-        </div>
-      )}
-
-      <button
-        type="button"
-        className="ProductMain__icon-btn ProductMain__cart-btn"
-        onClick={() => {
-          if (onCartClick) {
-            onCartClick(cart);
-          } else {
-            setToast(`${cartCount} item(s) in cart`);
-          }
-        }}
-        aria-label="Open cart"
-      >
-        🛒
-
-        {cartCount > 0 && (
-          <b>{cartCount}</b>
-        )}
-      </button>
-    </header>
-  );
-
   /* ---------------- PRODUCT DETAILS PAGE ---------------- */
 
   if (activeId) {
+    if (loading) {
+      return (
+        <section className="ProductMain">
+          <div className="ProductMain__empty">Loading product details...</div>
+        </section>
+      );
+    }
+
     if (!activeProduct) {
       return (
         <section className="ProductMain">
-          {topbar}
-
           <div className="ProductMain__empty">
             Product not found.
 
@@ -771,89 +901,114 @@ export default function ProductMain({
         ? activeProduct.images
         : [FALLBACK_IMAGE];
 
+    const currentImg = galleryImages[imgIndex] || galleryImages[0];
+    const cartEntry = cart.find((item) => item.id === String(activeProduct.id));
+    const inCartQty = cartEntry?.qty || 0;
+    const wishlisted = isWishlisted(activeProduct.id);
+
     return (
-      <section className="ProductMain">
-        {topbar}
+      <section className="ProductMain ProductMain--detail-page">
+        <div className="ProductMain__crumb-bar">
+          <button
+            type="button"
+            className="ProductMain__back-link"
+            onClick={goBack}
+          >
+            <ArrowLeft size={15} />
+            <span>Back to Products</span>
+          </button>
+
+          <nav className="ProductMain__crumbs" aria-label="Breadcrumb">
+            <Link to="/products">Products</Link>
+            <span>/</span>
+            <strong>{activeProduct.name}</strong>
+          </nav>
+        </div>
 
         <div className="ProductMain__detail">
 
           {/* PRODUCT IMAGE GALLERY */}
 
-          <div className="ProductMain__gallery">
-            <div
-              className="ProductMain__slider"
-              onScroll={(event) => {
-                const width =
-                  event.currentTarget.clientWidth;
-
-                if (width > 0) {
-                  setImgIndex(
-                    Math.round(
-                      event.currentTarget.scrollLeft /
-                        width
-                    )
-                  );
-                }
-              }}
-            >
-              {galleryImages.map((src, index) => (
-                <div
-                  className="ProductMain__slide"
-                  key={`${activeProduct.id}-${index}`}
-                >
+          <div
+            className="ProductMain__gallery"
+            onMouseEnter={() => setGalleryPaused(true)}
+            onMouseLeave={() => setGalleryPaused(false)}
+          >
+            <div className="ProductMain__main-img">
+              <button
+                type="button"
+                className={`ProductMain__wish-btn ${wishlisted ? "is-active" : ""}`}
+                onClick={() => handleToggleWishlist(activeProduct)}
+                aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                title={wishlisted ? "Saved in wishlist" : "Save to wishlist"}
+              >
+                <Heart size={18} fill={wishlisted ? "currentColor" : "none"} />
+              </button>
+              <div
+                className="ProductMain__slide-track"
+                style={{ transform: `translateX(-${imgIndex * 100}%)` }}
+              >
+                {galleryImages.map((src, index) => (
                   <img
+                    key={`${activeProduct.id}-slide-${index}`}
                     src={src || FALLBACK_IMAGE}
                     alt={`${activeProduct.name} ${index + 1}`}
+                    className="ProductMain__slide-img"
                     onError={handleImageError}
                   />
+                ))}
+              </div>
+              {galleryImages.length > 1 && (
+                <div className="ProductMain__slide-dots">
+                  {galleryImages.map((_, index) => (
+                    <button
+                      type="button"
+                      key={index}
+                      className={index === imgIndex ? "on" : ""}
+                      onClick={() => setImgIndex(index)}
+                      aria-label={`Go to image ${index + 1}`}
+                    />
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
 
-            <div className="ProductMain__dots">
-              {galleryImages.map((_, index) => (
-                <span
-                  key={index}
-                  className={
-                    index === imgIndex ? "on" : ""
-                  }
-                />
-              ))}
-            </div>
-
-            {/* ACTION BUTTONS */}
-
-            <div className="ProductMain__actions">
-              <button
-                type="button"
-                className="ProductMain__btn is-light"
-                disabled={!inStock}
-                onClick={() =>
-                  addToCart(activeProduct, qty)
-                }
-              >
-                🛒 Add to Cart
-              </button>
-
-              <button
-                type="button"
-                className="ProductMain__btn is-solid"
-                disabled={!inStock}
-                onClick={() =>
-                  buyNow(activeProduct, qty)
-                }
-              >
-                ⚡ Buy Now
-              </button>
-            </div>
+            {galleryImages.length > 1 && (
+              <div className="ProductMain__thumbs">
+                {galleryImages.map((src, index) => (
+                  <button
+                    type="button"
+                    key={`${activeProduct.id}-thumb-${index}`}
+                    className={`ProductMain__thumb ${
+                      index === imgIndex ? "is-active" : ""
+                    }`}
+                    onClick={() => setImgIndex(index)}
+                    aria-label={`View image ${index + 1}`}
+                  >
+                    <img
+                      src={src || FALLBACK_IMAGE}
+                      alt={`${activeProduct.name} thumbnail ${index + 1}`}
+                      onError={handleImageError}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* PRODUCT INFORMATION */}
 
           <div className="ProductMain__info">
-            <p className="ProductMain__brand">
-              SM ENTERPRISE
-            </p>
+            <div className="ProductMain__meta-row">
+              <p className="ProductMain__brand">
+                {activeProduct.company || "SM ENTERPRISE"}
+              </p>
+              {activeProduct.categoryName && (
+                <span className="ProductMain__cat-chip">
+                  {activeProduct.categoryName}
+                </span>
+              )}
+            </div>
 
             <h1>{activeProduct.name}</h1>
 
@@ -869,7 +1024,7 @@ export default function ProductMain({
             />
 
             <p className="ProductMain__tax">
-              Inclusive of all taxes
+              Inclusive of all taxes • {activeProduct.warranty}
             </p>
 
             <p
@@ -879,71 +1034,88 @@ export default function ProductMain({
             >
               {inStock
                 ? activeProduct.stock <= 5
-                  ? `Hurry, only ${activeProduct.stock} left`
-                  : "In stock"
-                : "Out of stock"}
+                  ? `Hurry, only ${activeProduct.stock} left in stock`
+                  : "In stock & ready to ship"
+                : "Currently out of stock"}
             </p>
 
-            {/* QUANTITY SELECTOR */}
+            {/* ACTION BUTTONS (RIGHT SIDE WITH INLINE CART COUNTER) */}
 
-            <div className="ProductMain__qty">
-              <span>Quantity</span>
-
-              <div>
+            <div className="ProductMain__actions ProductMain__actions--right">
+              {inCartQty > 0 ? (
+                <div className="ProductMain__inline-counter" aria-label="Cart quantity">
+                  <button
+                    type="button"
+                    aria-label="Decrease quantity"
+                    onClick={() => updateCartQty(activeProduct, inCartQty - 1)}
+                  >
+                    −
+                  </button>
+                  <strong>{inCartQty}</strong>
+                  <button
+                    type="button"
+                    aria-label="Increase quantity"
+                    disabled={inCartQty >= activeProduct.stock}
+                    onClick={() => updateCartQty(activeProduct, inCartQty + 1)}
+                  >
+                    +
+                  </button>
+                </div>
+              ) : (
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
-                  onClick={() =>
-                    setQty((value) =>
-                      Math.max(1, value - 1)
-                    )
-                  }
-                  disabled={qty <= 1}
+                  className="ProductMain__btn is-light"
+                  disabled={!inStock}
+                  onClick={() => addToCart(activeProduct, 1)}
                 >
-                  −
+                  <ShoppingCart size={16} />
+                  <span>Add to Cart</span>
                 </button>
+              )}
 
-                <strong>{qty}</strong>
+              <button
+                type="button"
+                className="ProductMain__btn is-solid"
+                disabled={!inStock}
+                onClick={() => buyNow(activeProduct, inCartQty || 1)}
+              >
+                <Zap size={16} />
+                <span>Buy Now</span>
+              </button>
+            </div>
 
-                <button
-                  type="button"
-                  aria-label="Increase quantity"
-                  onClick={() =>
-                    setQty((value) =>
-                      Math.min(
-                        activeProduct.stock,
-                        value + 1
-                      )
-                    )
-                  }
-                  disabled={qty >= activeProduct.stock}
-                >
-                  +
-                </button>
-              </div>
+            {/* ASSURANCE STRIP */}
+            <div className="ProductMain__trust">
+              <ShieldCheck size={16} />
+              <span>Genuine product with doorstep installation &amp; service support</span>
             </div>
 
             {/* PRODUCT HIGHLIGHTS */}
 
-            <div className="ProductMain__box">
-              <h2>Product Highlights</h2>
+            {activeProduct.highlights?.length > 0 && (
+              <div className="ProductMain__box">
+                <h2>Product Highlights</h2>
 
-              <ul>
-                {activeProduct.highlights?.map(
-                  (item, index) => (
-                    <li key={index}>{item}</li>
-                  )
-                )}
-              </ul>
-            </div>
+                <ul className="ProductMain__highlight-list">
+                  {activeProduct.highlights.map((item, index) => (
+                    <li key={index}>
+                      <CheckCircle2 size={15} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* PRODUCT DESCRIPTION */}
 
-            <div className="ProductMain__box">
-              <h2>Product Description</h2>
+            {activeProduct.description && (
+              <div className="ProductMain__box">
+                <h2>Product Description</h2>
 
-              <p>{activeProduct.description}</p>
-            </div>
+                <p>{activeProduct.description}</p>
+              </div>
+            )}
 
             {/* PRODUCT SPECIFICATIONS */}
 
@@ -1005,8 +1177,6 @@ export default function ProductMain({
 
   return (
     <section className="ProductMain">
-      {topbar}
-
       <div className="ProductMain__layout">
 
         {/* CATEGORY FILTER */}
@@ -1015,19 +1185,21 @@ export default function ProductMain({
           <h2>Categories</h2>
 
           <div className="ProductMain__cats">
-            {categories.map((item) => (
-              <button
-                type="button"
-                key={item.slug}
-                className={
-                  category === item.slug ? "on" : ""
-                }
-                onClick={() => setCategory(item.slug)}
-              >
-                {item.label}
-                <em>{countOf(item.slug)}</em>
-              </button>
-            ))}
+            {categories
+              .filter((item) => item.slug === "all" || countOf(item.slug) > 0)
+              .map((item) => (
+                <button
+                  type="button"
+                  key={item.slug}
+                  className={
+                    category === item.slug ? "on" : ""
+                  }
+                  onClick={() => setCategory(item.slug)}
+                >
+                  {item.label}
+                  <em>{countOf(item.slug)}</em>
+                </button>
+              ))}
           </div>
         </aside>
 
@@ -1035,10 +1207,26 @@ export default function ProductMain({
 
         <div className="ProductMain__results">
           <div className="ProductMain__bar">
-            <span>
-              {visibleProducts.length} product
-              {visibleProducts.length !== 1 ? "s" : ""}
-            </span>
+            <div className="ProductMain__bar-search">
+              <Search size={16} className="ProductMain__bar-search-icon" aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search products..."
+                aria-label="Search products"
+              />
+              {search && (
+                <button
+                  type="button"
+                  className="ProductMain__bar-search-clear"
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
 
             <select
               value={sort}
@@ -1065,19 +1253,31 @@ export default function ProductMain({
             </select>
           </div>
 
-          {visibleProducts.length === 0 ? (
+          {loading ? (
             <div className="ProductMain__empty">
-              No products found.
+              Loading products...
+            </div>
+          ) : visibleProducts.length === 0 ? (
+            <div className="ProductMain__empty">
+              No products found{category !== "all" ? " in this category" : ""}.
             </div>
           ) : (
             <div className="ProductMain__grid">
-              {visibleProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onOpen={openProduct}
-                />
-              ))}
+              {visibleProducts.map((product) => {
+                const entry = cart.find((item) => item.id === String(product.id));
+                return (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onOpen={openProduct}
+                    inCartQty={entry?.qty || 0}
+                    wishlisted={isWishlisted(product.id)}
+                    onAddToCart={addToCart}
+                    onUpdateQty={updateCartQty}
+                    onToggleWishlist={handleToggleWishlist}
+                  />
+                );
+              })}
             </div>
           )}
         </div>
