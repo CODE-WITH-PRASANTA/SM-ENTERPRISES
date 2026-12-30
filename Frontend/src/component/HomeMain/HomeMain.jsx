@@ -1,22 +1,19 @@
-
-import React, { useEffect, useRef, useState } from "react";
-
-
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import "./HomeMain.css";
 
 const SLIDES = [
   {
-    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_image.webp',
+    image: "https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_image.webp",
     title: "The purity your family deserves",
     text: "Clean, safe and great-tasting drinking water for every home.",
   },
   {
-    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_img2.webp',
+    image: "https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_img2.webp",
     title: "Every drop, carefully purified",
     text: "Multi-stage RO filtration that helps reduce unwanted impurities.",
   },
   {
-    image: 'https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_img3.webp',
+    image: "https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/Herosection_img3.webp",
     title: "A healthier tomorrow starts with water",
     text: "Reliable systems for modern homes and commercial spaces.",
   },
@@ -55,13 +52,8 @@ const Hero = () => {
       }}
       onTouchEnd={(e) => {
         if (startX.current === null) return;
-
         const dx = e.changedTouches[0].clientX - startX.current;
-
-        if (Math.abs(dx) > 50) {
-          move(dx < 0 ? 1 : -1);
-        }
-
+        if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
         startX.current = null;
       }}
     >
@@ -79,11 +71,8 @@ const Hero = () => {
           <span className="hm-kicker-line" />
           PURE WATER. BETTER LIVING.
         </span>
-
         <h1>{SLIDES[active].title}</h1>
-
         <p>{SLIDES[active].text}</p>
-
         <a href="/contact" className="hm-btn">
           Explore solutions
           <span aria-hidden="true">→</span>
@@ -102,9 +91,7 @@ const Hero = () => {
             {index === active && (
               <i
                 key={active}
-                style={{
-                  animationPlayState: paused ? "paused" : "running",
-                }}
+                style={{ animationPlayState: paused ? "paused" : "running" }}
                 onAnimationEnd={() => move(1)}
               />
             )}
@@ -116,13 +103,7 @@ const Hero = () => {
 };
 
 const QuickEnquiry = ({ open, onClose }) => {
-  const [formData, setFormData] = useState({
-    name: "",
-    phone: "",
-    pincode: "",
-    service: "",
-  });
-
+  const [formData, setFormData] = useState({ name: "", phone: "", pincode: "", service: "" });
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
@@ -134,7 +115,6 @@ const QuickEnquiry = ({ open, onClose }) => {
     const handleEscape = (event) => {
       if (event.key === "Escape") onClose();
     };
-
     window.addEventListener("keydown", handleEscape);
 
     return () => {
@@ -145,33 +125,18 @@ const QuickEnquiry = ({ open, onClose }) => {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
+    let next = value;
 
     if (name === "phone" || name === "pincode") {
-      const digits = value.replace(/\D/g, "");
-      const limit = name === "phone" ? 10 : 6;
-
-      setFormData((current) => ({
-        ...current,
-        [name]: digits.slice(0, limit),
-      }));
-
-      return;
+      next = value.replace(/\D/g, "").slice(0, name === "phone" ? 10 : 6);
     }
 
-    setFormData((current) => ({
-      ...current,
-      [name]: value,
-    }));
+    setFormData((current) => ({ ...current, [name]: next }));
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-
-    /*
-      Connect your enquiry API or backend here.
-      This component currently handles the form UI only.
-    */
-
+    // Connect your enquiry API here
     setSubmitted(true);
   };
 
@@ -184,7 +149,7 @@ const QuickEnquiry = ({ open, onClose }) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <section
+      <div
         className="hm-enquiry-modal"
         role="dialog"
         aria-modal="true"
@@ -196,14 +161,9 @@ const QuickEnquiry = ({ open, onClose }) => {
               <span />
               QUICK ENQUIRY
             </span>
-
             <h2 id="hm-enquiry-title">Book a water purifier service</h2>
-
-            <p>
-              Share your details and let us know how we can help.
-            </p>
+            <p>Share your details and let us know how we can help.</p>
           </div>
-
           <button
             type="button"
             className="hm-enquiry-close"
@@ -219,12 +179,10 @@ const QuickEnquiry = ({ open, onClose }) => {
             <div className="hm-success-icon">✓</div>
             <h3>Thank you for your interest!</h3>
             <p>
-              Your details have been entered. Please connect this form to
-              your enquiry API to receive submissions.
+              Your details have been entered. Please connect this form to your
+              enquiry API to receive submissions.
             </p>
-            <button type="button" onClick={onClose}>
-              Close
-            </button>
+            <button type="button" onClick={onClose}>Close</button>
           </div>
         ) : (
           <form className="hm-enquiry-form" onSubmit={handleSubmit}>
@@ -288,9 +246,7 @@ const QuickEnquiry = ({ open, onClose }) => {
               >
                 <option value="">Select a service</option>
                 {SERVICES.map((service) => (
-                  <option value={service} key={service}>
-                    {service}
-                  </option>
+                  <option value={service} key={service}>{service}</option>
                 ))}
               </select>
             </div>
@@ -301,12 +257,11 @@ const QuickEnquiry = ({ open, onClose }) => {
             </button>
 
             <p className="hm-enquiry-footnote">
-              Please provide accurate details so your enquiry can be handled
-              smoothly.
+              Please provide accurate details so your enquiry can be handled smoothly.
             </p>
           </form>
         )}
-      </section>
+      </div>
     </div>
   );
 };
@@ -319,36 +274,30 @@ const HomeMain = () => {
 
     try {
       if (sessionStorage.getItem(storageKey)) return;
-
-      const timer = window.setTimeout(() => {
-        setShowEnquiry(true);
-        sessionStorage.setItem(storageKey, "true");
-      }, 900);
-
-      return () => window.clearTimeout(timer);
     } catch {
-      const timer = window.setTimeout(() => {
-        setShowEnquiry(true);
-      }, 900);
-
-      return () => window.clearTimeout(timer);
+      // storage blocked, still show the popup
     }
+
+    const timer = window.setTimeout(() => {
+      setShowEnquiry(true);
+      try {
+        sessionStorage.setItem(storageKey, "true");
+      } catch {
+        // ignore
+      }
+    }, 900);
+
+    return () => window.clearTimeout(timer);
   }, []);
 
-  const closeEnquiry = React.useCallback(() => {
-    setShowEnquiry(false);
-  }, []);
+  const closeEnquiry = useCallback(() => setShowEnquiry(false), []);
 
   return (
     <div className="HomeMain">
       <main>
         <Hero />
       </main>
-
-      <QuickEnquiry
-        open={showEnquiry}
-        onClose={closeEnquiry}
-      />
+      <QuickEnquiry open={showEnquiry} onClose={closeEnquiry} />
     </div>
   );
 };

@@ -1,22 +1,41 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --lux-ink: #08162b;
-  --lux-ink-soft: #1d3050;
-  --lux-gold: #b8913f;
-  --lux-gold-light: #e2c47e;
-  --lux-ivory: #fbf8f2;
-  --lux-serif: "Cormorant Garamond", Georgia, serif;
-  --lux-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --lux-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-main: "Plus Jakarta Sans", system-ui, sans-serif;
+  --gutter: 7%;
 }
+@media (max-width: 1024px) { :root { --gutter: 5%; } }
+@media (max-width: 600px) { :root { --gutter: 4%; } }
 
-body {
-  margin: 0;
-  font-family: var(--lux-sans);
-  -webkit-font-smoothing: antialiased;
+body, button, input, select, textarea { font-family: var(--font-main); }
+p { font-size: 17px; font-weight: 500; }
+
+main section {
+  box-sizing: border-box;
+  padding-left: var(--gutter) !important;
+  padding-right: var(--gutter) !important;
 }
-
-h1, h2, h3, h4 {
-  font-family: var(--lux-serif);
+main section > [class*="container"],
+main section > [class*="Container"] {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+main section section,
+main section.HomeTestimonial {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+main .HomeTestimonial .HomeTestimonial__hero,
+main .HomeTestimonial .HomeTestimonial__reviews {
+  padding-left: var(--gutter) !important;
+  padding-right: var(--gutter) !important;
+}
+main .HomeTestimonial .HomeTestimonial__hero-inner,
+main .HomeTestimonial .HomeTestimonial__reviews {
+  max-width: none !important;
 }

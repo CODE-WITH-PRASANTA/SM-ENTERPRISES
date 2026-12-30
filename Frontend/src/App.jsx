@@ -42,6 +42,51 @@ const ScrollToTop = () => {
   return null;
 };
 
+/* ========== PARAGRAPH: +1px SIZE, +100 WEIGHT ========== */
+
+const BoostParagraphs = () => {
+  useEffect(() => {
+    let frame;
+
+    const apply = () => {
+      const list = [...document.querySelectorAll("p")];
+
+      // Pehle reset, taaki baar baar +1 na hota rahe
+      list.forEach((p) => p.removeAttribute("data-boost"));
+
+      const values = list.map((p) => {
+        const style = getComputedStyle(p);
+        return [parseFloat(style.fontSize), Number(style.fontWeight)];
+      });
+
+      list.forEach((p, i) => {
+        const [size, weight] = values[i];
+        p.style.setProperty("--p-size", `${size + 1}px`);
+        p.style.setProperty("--p-weight", Math.min(weight + 100, 900));
+        p.setAttribute("data-boost", "");
+      });
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(apply);
+    };
+
+    const observer = new MutationObserver(schedule);
+    observer.observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", schedule);
+    schedule();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+    };
+  }, []);
+
+  return null;
+};
+
 /* ========== MAIN APP ========== */
 
 const App = () => {
@@ -49,50 +94,38 @@ const App = () => {
 
   return (
     <BrowserRouter>
-
       {/* Automatically scroll to top on page change */}
       <ScrollToTop />
 
+      {/* Sabhi paragraphs ka size aur weight badhata hai */}
+      <BoostParagraphs />
+
       {/* Loader - Only on initial load or refresh */}
-      {loading && (
-        <Loader onComplete={() => setLoading(false)} />
-      )}
+      {loading && <Loader onComplete={() => setLoading(false)} />}
 
       <div className="app">
-
         <UpperTopbar />
         <Navbar />
         <Topbar />
 
         <main>
           <Routes>
-
             <Route path="/" element={<Home />} />
-
             <Route path="/contact" element={<Contacts />} />
-
             <Route path="/about" element={<About />} />
-
             <Route path="/services" element={<Service />} />
-
             <Route path="/water-report" element={<Waterreport />} />
-
             <Route path="/products" element={<Product />} />
-
             <Route path="/faq" element={<FandQ />} />
-
             <Route path="/service-areas" element={<ServiceArea />} />
-
           </Routes>
         </main>
 
         <Footer />
 
-        {/* Floating WhatsApp - Available on All Pages */}
-        <FloatingIconform />
-
+        {/* Floating WhatsApp - loader khatam hone ke baad */}
+        {!loading && <FloatingIconform />}
       </div>
-
     </BrowserRouter>
   );
 };

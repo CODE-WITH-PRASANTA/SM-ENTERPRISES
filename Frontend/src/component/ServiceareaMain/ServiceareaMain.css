@@ -864,3 +864,37 @@
     transition: none !important;
   }
 }
+/* ========== ALIGNMENT FIX ========== */
+
+/* one side space for every part of the page */
+.sam-page .sam-container {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0;
+  padding: 0 var(--gutter, 7%) !important;
+}
+
+/* stop App.css adding the space a second time */
+.sam-page section.sam-hero,
+.sam-page section.sam-city-section {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* inner padding of the bottom banner box */
+.sam-page section.sam-bottom-banner {
+  padding-left: 40px !important;
+  padding-right: 40px !important;
+}
+
+@media (max-width: 700px) {
+  .sam-page section.sam-bottom-banner {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+  }
+
+  .sam-page .sam-city-filters {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
