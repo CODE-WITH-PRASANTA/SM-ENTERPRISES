@@ -1,0 +1,153 @@
+.ap-page,
+.ap-page * {
+  box-sizing: border-box;
+}
+
+.ap-page {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 16px;
+  color: #0a2a5e;
+}
+
+.ap-page h1 { margin: 0 0 18px; font-size: clamp(22px, 4vw, 30px); }
+
+/* ONE SECTION PER LINE */
+.ap-layout { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+.ap-column { display: contents; }
+
+/* Section order: basic, price, photos, description, specs, highlights */
+.ap-column:first-child > :nth-child(1) { order: 1; }
+aside.ap-column > :nth-child(2) { order: 2; }
+aside.ap-column > :nth-child(1) { order: 3; }
+.ap-column:first-child > :nth-child(2) { order: 4; }
+.ap-column:first-child > :nth-child(3) { order: 5; }
+.ap-column:first-child > :nth-child(4) { order: 6; }
+.ap-footer { order: 7; }
+
+.ap-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #dbe9f7;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(10, 42, 94, 0.06);
+}
+
+.ap-card h2 { margin: 0; font-size: 17px; }
+
+.ap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ap-wide { grid-column: 1 / -1; }
+
+/* PRICE AND STOCK IN ONE ROW */
+aside.ap-column > :nth-child(2) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+}
+
+aside.ap-column > :nth-child(2) h2 { grid-column: 1 / -1; }
+
+.ap-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; font-size: 13px; font-weight: 700; }
+
+.ap-input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #c7dcf2;
+  border-radius: 11px;
+  background: #f8fbff;
+  color: #0a2a5e;
+  font: inherit;
+  font-size: 16px;
+}
+
+.ap-input:focus { outline: 2px solid #0ea5e9; background: #fff; }
+
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid #c7dcf2;
+  border-radius: 11px;
+  background: #fff;
+  color: #0a3d8f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ap-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.ap-primary { border: 0; background: linear-gradient(135deg, #061a3d, #1d6fd6); color: #fff; }
+.ap-start { align-self: flex-start; }
+.ap-row { display: flex; gap: 8px; }
+
+/* PHOTO UPLOAD */
+.ap-drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 16px;
+  border: 2px dashed #8cc5ee;
+  border-radius: 14px;
+  background: #f1f8fe;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ap-drop:focus-within { outline: 2px solid #0ea5e9; }
+.ap-drop small { color: #5b7391; }
+.ap-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+.ap-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 140px)); gap: 10px; }
+.ap-photos figure { position: relative; margin: 0; aspect-ratio: 1; }
+.ap-photos img { width: 100%; height: 100%; object-fit: cover; border-radius: 11px; }
+
+.ap-photos button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #b91c1c;
+  color: #fff;
+  cursor: pointer;
+}
+
+.ap-final { display: flex; justify-content: space-between; align-items: center; height: 46px; padding: 0 15px; border-radius: 11px; background: #eaf5fe; }
+.ap-final strong { font-size: 20px; }
+
+.ap-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; }
+
+.ap-message { margin: 0 auto 0 0; padding: 11px 14px; border-radius: 10px; font-size: 14px; }
+.ap-message.is-error { background: #fee2e2; color: #991b1b; }
+.ap-message.is-success { background: #dcfce7; color: #166534; }
+
+@media (max-width: 900px) {
+  aside.ap-column > :nth-child(2) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .ap-page { padding: 10px; }
+  .ap-card { padding: 16px; }
+  .ap-grid,
+  aside.ap-column > :nth-child(2) { grid-template-columns: minmax(0, 1fr); }
+  .ap-footer .ap-btn { flex: 1; }
+}

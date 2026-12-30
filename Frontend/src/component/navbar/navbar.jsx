@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import {
@@ -14,8 +15,8 @@ import {
   HelpCircle,
   Phone,
   MessageCircle,
+  LogIn,
 } from "lucide-react";
-
 
 import "./navbar.css";
 
@@ -49,11 +50,14 @@ const Navbar = () => {
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && setMobileOpen(false);
+
     const onResize = () =>
       window.innerWidth > BREAKPOINT && setMobileOpen(false);
+
     const onScroll = () => setScrolled(window.scrollY > 24);
 
     onScroll();
+
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -67,6 +71,7 @@ const Navbar = () => {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? "hidden" : "";
+
     return () => {
       document.body.style.overflow = "";
     };
@@ -76,10 +81,16 @@ const Navbar = () => {
     <>
       <div className={`lux-space ${scrolled ? "is-scrolled" : ""}`}>
         <header className="lux-bar">
+
+          {/* BRAND LOGO */}
           <Link to="/" className="lux-brand" onClick={closeMenu}>
-            <img src='https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/SM_ENTERPRISE_LOGO.png' alt="Logo" />
+            <img
+              src="https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/SM_ENTERPRISE_LOGO.png"
+              alt="SM Enterprise Logo"
+            />
           </Link>
 
+          {/* DESKTOP NAVIGATION */}
           <nav className="lux-nav" aria-label="Main navigation">
             {navLinks.map((item) => (
               <NavLink
@@ -95,7 +106,10 @@ const Navbar = () => {
             ))}
           </nav>
 
+          {/* HEADER ACTIONS */}
           <div className="lux-actions">
+
+            {/* BOOK NOW */}
             <a
               href={WHATSAPP_URL}
               target="_blank"
@@ -103,9 +117,20 @@ const Navbar = () => {
               className="lux-cta"
             >
               <span>Book Now</span>
-              <ArrowRight size={17} />
+              <ArrowRight size={16} />
             </a>
 
+            {/* LOGIN */}
+            <Link
+              to="/login"
+              className="lux-login"
+              onClick={closeMenu}
+            >
+              <LogIn size={17} />
+              <span>Login</span>
+            </Link>
+
+            {/* MOBILE MENU */}
             <button
               type="button"
               className="lux-toggle"
@@ -115,28 +140,45 @@ const Navbar = () => {
             >
               <Menu size={25} />
             </button>
+
           </div>
         </header>
       </div>
 
+      {/* MOBILE OVERLAY */}
       <div
         className={`lux-overlay ${mobileOpen ? "show" : ""}`}
         onClick={closeMenu}
         aria-hidden="true"
       />
 
+      {/* MOBILE DRAWER */}
       <aside
         className={`lux-drawer ${mobileOpen ? "open" : ""}`}
         aria-hidden={!mobileOpen}
       >
+
+        {/* DRAWER HEADER */}
         <div className="lux-drawer__top">
-          <img src='https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/SM_ENTERPRISE_LOGO.png' alt="Logo" />
-          <button type="button" onClick={closeMenu} aria-label="Close menu">
+          <img
+            src="https://pub-a83a6456d1134798942ebd4e4b6d0fb5.r2.dev/assets/SM_ENTERPRISE_LOGO.png"
+            alt="SM Enterprise Logo"
+          />
+
+          <button
+            type="button"
+            onClick={closeMenu}
+            aria-label="Close menu"
+          >
             <X size={23} />
           </button>
         </div>
 
-        <nav className="lux-drawer__body" aria-label="Mobile navigation">
+        {/* MOBILE NAVIGATION */}
+        <nav
+          className="lux-drawer__body"
+          aria-label="Mobile navigation"
+        >
           {navLinks.map(({ title, path, end, icon: Icon }, index) => (
             <NavLink
               key={path}
@@ -151,13 +193,35 @@ const Navbar = () => {
               <i>
                 <Icon size={20} />
               </i>
+
               <span>{title}</span>
+
               <ChevronRight size={18} />
             </NavLink>
           ))}
+
+          {/* MOBILE LOGIN */}
+          <NavLink
+            to="/login"
+            onClick={closeMenu}
+            className={({ isActive }) =>
+              `lux-m-link lux-m-login ${isActive ? "is-active" : ""}`
+            }
+            style={{ "--i": navLinks.length }}
+          >
+            <i>
+              <LogIn size={20} />
+            </i>
+
+            <span>Login</span>
+
+            <ChevronRight size={18} />
+          </NavLink>
         </nav>
 
+        {/* DRAWER FOOTER */}
         <div className="lux-drawer__foot">
+
           <a
             href={WHATSAPP_URL}
             target="_blank"
@@ -166,13 +230,17 @@ const Navbar = () => {
             onClick={closeMenu}
           >
             <MessageCircle size={26} />
+
             <span>
               <small>Sales & Service on WhatsApp</small>
               Book Now
             </span>
+
             <ArrowRight size={22} />
           </a>
+
           <p>Pure Water. Healthier Tomorrow.</p>
+
         </div>
       </aside>
     </>

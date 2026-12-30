@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link } from "react-router-dom";
 import "./HomeService.css";
@@ -8,14 +7,12 @@ import "./HomeService.css";
 ===================================================== */
 
 const brands = [
-  { name: "KENT", domain: "kent.co.in" },
-  { name: "AQUAGUARD", domain: "eurekaforbes.com" },
-  { name: "PUREIT", domain: "pureitwater.com" },
-  { name: "LIVPURE", domain: "livpure.com" },
-  { name: "HAVELLS", domain: "havells.com" },
-  { name: "LG", domain: "lg.com" },
-  { name: "SAMSUNG", domain: "samsung.com" },
-  { name: "PHILIPS", domain: "philips.co.in" },
+  { name: "KLEVER", domain: "kleverappliances.com" },
+  { name: "FONIX", domain: "fonixindia.com" },
+  { name: "G SERIES", domain: "elixer.in" },
+  { name: "USHA", domain: "usha.com" },
+  { name: "CHEN", domain: "" },
+  { name: "Z-PEX", domain: "zpexro.com" },
 ];
 
 /* =====================================================
@@ -104,7 +101,7 @@ const ServiceIcon = ({ type }) => {
 };
 
 /* =====================================================
-   HOMESERVICE component
+   HOMESERVICE COMPONENT
 ===================================================== */
 
 const HomeService = () => {
@@ -163,20 +160,24 @@ const HomeService = () => {
                     className="HomeService__brand-position"
                     key={brand.name}
                     style={{
-                      "--brand-angle": `${index * 45}deg`,
+                      "--brand-angle": `${index * (360 / brands.length)}deg`,
                     }}
                   >
                     <div className="HomeService__brand-chip">
-                      <img
-                        src={`https://www.google.com/s2/favicons?domain=${brand.domain}&sz=128`}
-                        alt={`${brand.name} logo`}
-                        loading="lazy"
-                        onError={(event) => {
-                          event.currentTarget.style.display = "none";
-                        }}
-                      />
+
+                      {brand.domain && (
+                        <img
+                          src={`https://www.google.com/s2/favicons?domain=${brand.domain}&sz=128`}
+                          alt={`${brand.name} logo`}
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
 
                       <span>{brand.name}</span>
+
                     </div>
                   </div>
                 ))}
@@ -196,6 +197,7 @@ const HomeService = () => {
                       stroke="currentColor"
                       strokeWidth="2"
                     />
+
                     <path
                       d="M19 29c.4 3.1 2.3 5 5.3 5.6"
                       stroke="currentColor"
@@ -206,6 +208,7 @@ const HomeService = () => {
                 </div>
 
                 <span>QUALITY</span>
+
                 <strong>Everyday</strong>
                 <strong>Essentials</strong>
 
@@ -217,7 +220,9 @@ const HomeService = () => {
               {/* ORBIT DECORATIONS */}
 
               <span className="HomeService__orbit-dot HomeService__orbit-dot--one" />
+
               <span className="HomeService__orbit-dot HomeService__orbit-dot--two" />
+
               <span className="HomeService__orbit-dot HomeService__orbit-dot--three" />
 
             </div>
@@ -246,7 +251,9 @@ const HomeService = () => {
                     <ServiceIcon type={service.icon} />
                   </span>
 
-                  <span className="HomeService__service-arrow">↗</span>
+                  <span className="HomeService__service-arrow">
+                    ↗
+                  </span>
                 </div>
 
                 <h3>{service.title}</h3>
@@ -261,6 +268,7 @@ const HomeService = () => {
               </Link>
             ))}
           </div>
+
         </div>
 
         {/* BOTTOM CTA */}
@@ -271,7 +279,10 @@ const HomeService = () => {
 
             <div>
               <strong>Looking for the right solution?</strong>
-              <p>Explore our products and services for your everyday needs.</p>
+
+              <p>
+                Explore our products and services for your everyday needs.
+              </p>
             </div>
           </div>
 

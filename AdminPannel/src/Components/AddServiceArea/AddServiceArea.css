@@ -1,0 +1,868 @@
+.asa-page {
+  width: 100%;
+  min-height: 100vh;
+  padding: 28px;
+  background: #f4f7fb;
+  color: #172b40;
+  font-family: inherit;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+.asa-page *,
+.asa-page *::before,
+.asa-page *::after {
+  box-sizing: border-box;
+}
+
+/* HEADER */
+
+.asa-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.asa-header-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.asa-header-icon {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  display: grid;
+  place-items: center;
+  color: #075b83;
+  background: #e2f2f9;
+  border-radius: 17px;
+}
+
+.asa-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #08749a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.asa-header h1 {
+  margin: 0;
+  color: #152b42;
+  font-size: clamp(24px, 3vw, 31px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.asa-header p {
+  margin: 7px 0 0;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* BUTTONS */
+
+.asa-add-button,
+.asa-save-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 45px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 10px;
+  color: #fff;
+  background: #075b83;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.asa-add-button:hover,
+.asa-save-button:hover {
+  background: #064565;
+  transform: translateY(-1px);
+}
+
+/* SUMMARY */
+
+.asa-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 25px;
+}
+
+.asa-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 105px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2eaf0;
+  border-radius: 15px;
+  box-shadow: 0 5px 18px rgba(20, 50, 75, 0.035);
+}
+
+.asa-summary-icon {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  display: grid;
+  place-items: center;
+  color: #08749a;
+  background: #e9f5fa;
+  border-radius: 12px;
+}
+
+.asa-summary-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.asa-summary-card span:not(.asa-summary-icon) {
+  color: #718096;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.asa-summary-card strong {
+  color: #152b42;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* PANELS */
+
+.asa-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.asa-panel {
+  width: 100%;
+  padding: 25px;
+  background: #fff;
+  border: 1px solid #e1e9ef;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(20, 50, 75, 0.035);
+}
+
+.asa-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 25px;
+}
+
+.asa-panel-heading-icon {
+  width: 43px;
+  height: 43px;
+  flex: 0 0 43px;
+  display: grid;
+  place-items: center;
+  color: #08749a;
+  background: #e9f5fa;
+  border-radius: 12px;
+}
+
+.asa-panel-heading h2 {
+  margin: 0;
+  color: #1a3045;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.asa-panel-heading p {
+  margin: 5px 0 0;
+  color: #8491a0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* FORM GRID */
+
+.asa-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px 22px;
+}
+
+.asa-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.asa-field > span {
+  color: #34485b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.asa-field > span b {
+  color: #e34d56;
+}
+
+.asa-field input,
+.asa-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #dce5ec;
+  border-radius: 9px;
+  outline: none;
+  background: #fbfcfe;
+  color: #24394c;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.asa-field input {
+  height: 46px;
+}
+
+.asa-field textarea {
+  min-height: 95px;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.asa-field input::placeholder,
+.asa-field textarea::placeholder {
+  color: #a5b0bb;
+}
+
+.asa-field input:focus,
+.asa-field textarea:focus {
+  border-color: #1681a8;
+  box-shadow: 0 0 0 3px rgba(22, 129, 168, 0.09);
+  background: #fff;
+}
+
+.asa-full {
+  grid-column: 1 / -1;
+}
+
+/* SERVICE CARD FORM */
+
+.asa-service-heading {
+  margin-bottom: 22px;
+}
+
+.asa-service-heading > div:nth-child(2) {
+  min-width: 0;
+}
+
+.asa-add-card-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 0 14px;
+  margin-left: auto;
+  border: 1px solid #c8e3ee;
+  border-radius: 9px;
+  background: #edf8fc;
+  color: #08749a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.asa-add-card-button:hover {
+  background: #dff1f8;
+}
+
+.asa-card-form-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.asa-card-form {
+  padding: 21px;
+  border: 1px solid #e0e9ef;
+  border-radius: 13px;
+  background: #fbfdff;
+}
+
+.asa-card-form-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 17px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #e7edf2;
+}
+
+.asa-card-number {
+  color: #08749a;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+}
+
+.asa-card-form-header h3 {
+  margin: 5px 0 0;
+  color: #21394d;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.asa-remove-card {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #f2d7d9;
+  border-radius: 9px;
+  color: #d14b54;
+  background: #fff5f5;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.asa-remove-card:hover:not(:disabled) {
+  color: #fff;
+  background: #d94e57;
+}
+
+.asa-remove-card:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* FORM ACTIONS */
+
+.asa-message {
+  padding: 13px 16px;
+  border: 1px solid #f1dca4;
+  border-radius: 9px;
+  background: #fff9e8;
+  color: #805b16;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.asa-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 0 30px;
+}
+
+.asa-cancel-button,
+.asa-edit-button,
+.asa-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 0 16px;
+  border: 1px solid #dce5ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #526477;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.asa-cancel-button:hover {
+  background: #f2f5f8;
+}
+
+.asa-save-button {
+  min-height: 43px;
+}
+
+/* MANAGE PAGE */
+
+.asa-manage-panel {
+  min-height: 300px;
+}
+
+.asa-manage-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.asa-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(100%, 290px);
+  height: 43px;
+  padding: 0 12px;
+  border: 1px solid #dce5ec;
+  border-radius: 9px;
+  background: #fbfcfe;
+  color: #8493a2;
+}
+
+.asa-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #263b4e;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+/* LOCATION CARDS */
+
+.asa-location-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.asa-location-card {
+  padding: 22px;
+  border: 1px solid #dfe8ee;
+  border-radius: 13px;
+  background: #fff;
+}
+
+.asa-location-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.asa-location-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.asa-location-icon {
+  width: 45px;
+  height: 45px;
+  flex: 0 0 45px;
+  display: grid;
+  place-items: center;
+  color: #08749a;
+  background: #eaf5fa;
+  border-radius: 12px;
+}
+
+.asa-location-title h3 {
+  margin: 0;
+  color: #1c3449;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.asa-location-title p {
+  margin: 5px 0 0;
+  color: #82909e;
+  font-size: 13px;
+}
+
+.asa-location-count {
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #eaf5fa;
+  color: #08749a;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.asa-location-description {
+  margin: 17px 0;
+  color: #718096;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.asa-saved-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 19px;
+}
+
+.asa-saved-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #e0e9ee;
+  border-radius: 11px;
+  background: #fbfdff;
+}
+
+.asa-saved-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.asa-saved-card-head h4 {
+  margin: 0;
+  color: #1d3549;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.asa-state-badge {
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: #e8f5fa;
+  color: #08749a;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.asa-pincode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 17px;
+  color: #788797;
+  font-size: 13px;
+}
+
+.asa-saved-detail {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.asa-saved-detail span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #718096;
+}
+
+.asa-saved-detail strong {
+  color: #20394d;
+  text-align: right;
+  font-weight: 700;
+}
+
+.asa-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-top: 17px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: #e6f6ef;
+  color: #187c5b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.asa-saved-description {
+  margin: 13px 0 0;
+  color: #778697;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.asa-location-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 17px;
+  margin-top: 20px;
+  border-top: 1px solid #e9eef2;
+}
+
+.asa-edit-button {
+  color: #08749a;
+  border-color: #cde5ef;
+}
+
+.asa-edit-button:hover {
+  background: #edf8fc;
+}
+
+.asa-delete-button {
+  color: #d14b54;
+  border-color: #f0d9da;
+}
+
+.asa-delete-button:hover {
+  background: #fff3f3;
+}
+
+/* EMPTY STATE */
+
+.asa-empty {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 290px;
+  padding: 30px 15px;
+  text-align: center;
+}
+
+.asa-empty-icon {
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 15px;
+  border-radius: 18px;
+  background: #eaf5fa;
+  color: #08749a;
+}
+
+.asa-empty h3 {
+  margin: 0;
+  color: #243a4e;
+  font-size: 19px;
+}
+
+.asa-empty p {
+  max-width: 400px;
+  margin: 9px 0 18px;
+  color: #83909e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .asa-page {
+    padding: 22px;
+  }
+
+  .asa-summary {
+    gap: 12px;
+  }
+
+  .asa-summary-card {
+    padding: 15px;
+  }
+
+  .asa-saved-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .asa-page {
+    padding: 15px;
+  }
+
+  .asa-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 19px;
+  }
+
+  .asa-header-left {
+    gap: 11px;
+  }
+
+  .asa-header-icon {
+    width: 47px;
+    height: 47px;
+    flex-basis: 47px;
+    border-radius: 13px;
+  }
+
+  .asa-header h1 {
+    font-size: 23px;
+  }
+
+  .asa-header p {
+    font-size: 12px;
+  }
+
+  .asa-header > .asa-add-button {
+    width: 100%;
+  }
+
+  .asa-summary {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 17px;
+  }
+
+  .asa-summary-card {
+    min-height: 76px;
+    padding: 13px;
+  }
+
+  .asa-summary-icon {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+  }
+
+  .asa-summary-card strong {
+    font-size: 20px;
+  }
+
+  .asa-panel {
+    padding: 17px;
+    border-radius: 13px;
+  }
+
+  .asa-panel-heading {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .asa-panel-heading-icon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+  }
+
+  .asa-panel-heading h2 {
+    font-size: 16px;
+  }
+
+  .asa-panel-heading p {
+    font-size: 12px;
+  }
+
+  .asa-form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .asa-full {
+    grid-column: auto;
+  }
+
+  .asa-field input {
+    height: 44px;
+  }
+
+  .asa-field input,
+  .asa-field textarea {
+    font-size: 13px;
+  }
+
+  .asa-service-heading {
+    flex-wrap: wrap;
+  }
+
+  .asa-add-card-button {
+    width: 100%;
+    margin: 5px 0 0;
+  }
+
+  .asa-card-form {
+    padding: 15px;
+  }
+
+  .asa-card-form-header {
+    margin-bottom: 16px;
+  }
+
+  .asa-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .asa-form-actions button {
+    width: 100%;
+  }
+
+  .asa-manage-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .asa-search {
+    width: 100%;
+  }
+
+  .asa-location-card {
+    padding: 15px;
+  }
+
+  .asa-location-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .asa-location-count {
+    align-self: flex-start;
+  }
+
+  .asa-saved-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .asa-location-actions {
+    flex-direction: column;
+  }
+
+  .asa-location-actions button {
+    width: 100%;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+  .asa-page {
+    padding: 11px;
+  }
+
+  .asa-header h1 {
+    font-size: 20px;
+  }
+
+  .asa-panel {
+    padding: 13px;
+  }
+
+  .asa-card-form {
+    padding: 12px;
+  }
+
+  .asa-saved-card {
+    padding: 13px;
+  }
+
+  .asa-saved-detail {
+    gap: 7px;
+    font-size: 11px;
+  }
+}

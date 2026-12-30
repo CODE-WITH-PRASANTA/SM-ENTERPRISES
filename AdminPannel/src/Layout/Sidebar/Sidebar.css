@@ -32,7 +32,6 @@
     box-shadow 0.38s ease;
 }
 
-/* soft sky glow, top left */
 .sxa-sidebar::before {
   content: "";
   position: absolute;
@@ -45,7 +44,6 @@
   pointer-events: none;
 }
 
-/* sky-blue hairline on the right edge */
 .sxa-sidebar::after {
   content: "";
   position: absolute;
@@ -70,9 +68,7 @@
   z-index: 1;
 }
 
-/* =========================================
-   HEADER / LOGO
-========================================= */
+/* HEADER / LOGO */
 
 .sxa-sidebar-header {
   height: var(--sxa-topbar-h);
@@ -108,7 +104,6 @@
   transform: scale(1.04);
 }
 
-/* small badge used when the rail is collapsed */
 .sxa-brand-mark {
   display: none;
 
@@ -132,7 +127,6 @@
   letter-spacing: 0.02em;
 }
 
-/* rotating sky-blue rim */
 .sxa-brand-mark::before {
   content: "";
   position: absolute;
@@ -164,12 +158,11 @@
   cursor: pointer;
 }
 
-/* =========================================
-   MENU
-========================================= */
+/* MENU */
 
 .sxa-sidebar-content {
   flex: 1;
+  min-height: 0;
   padding: 18px 14px 12px;
   overflow-x: hidden;
   overflow-y: auto;
@@ -219,13 +212,12 @@
   gap: 4px;
 }
 
-/* ---------- link ---------- */
-
 .sxa-link {
   position: relative;
 
   width: 100%;
   height: 50px;
+  flex-shrink: 0;
 
   display: flex;
   align-items: center;
@@ -259,7 +251,6 @@
     box-shadow 0.3s ease;
 }
 
-/* light sweep on hover */
 .sxa-link::after {
   content: "";
   position: absolute;
@@ -334,8 +325,6 @@
   outline-offset: 2px;
 }
 
-/* active page */
-
 .sxa-link.is-active {
   background: var(--sxa-navy-grad);
   color: #fff;
@@ -365,9 +354,76 @@
   transform: translateX(2px);
 }
 
-/* =========================================
-   FOOTER
-========================================= */
+/* PRODUCTS DROPDOWN */
+
+.sxa-dropdown-toggle {
+  justify-content: flex-start;
+}
+
+.sxa-dropdown-toggle.is-open {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--sxa-navy);
+  box-shadow: 0 6px 16px rgba(10, 42, 94, 0.08);
+}
+
+.sxa-dropdown-arrow {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin-left: 6px;
+  color: var(--sxa-blue);
+  transition: transform 0.25s var(--sxa-ease);
+}
+
+.sxa-dropdown-arrow.is-open {
+  transform: rotate(180deg);
+}
+
+.sxa-dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 4px;
+  max-height: 0;
+  margin-left: 27px;
+  overflow: hidden;
+  visibility: hidden;
+  transition:
+    max-height 0.35s var(--sxa-ease),
+    visibility 0.35s;
+}
+
+.sxa-dropdown-menu.is-open {
+  max-height: 220px;
+  visibility: visible;
+}
+
+.sxa-sub-link {
+  height: 42px;
+  padding-left: 18px;
+  font-size: 12.5px;
+  border-left: 2px solid rgba(11, 79, 168, 0.18);
+  border-radius: 0 12px 12px 0;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.sxa-sub-link .sxa-link-text {
+  margin-left: 0;
+}
+
+.sxa-sub-link:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateX(2px);
+}
+
+.sxa-sub-link.is-active {
+  background: var(--sxa-navy-grad);
+  color: #fff;
+  border-left-color: var(--sxa-sky-light);
+}
+
+/* FOOTER */
 
 .sxa-sidebar-footer {
   flex-shrink: 0;
@@ -437,9 +493,7 @@
   font-weight: 600;
 }
 
-/* =========================================
-   COLLAPSED RAIL (desktop)
-========================================= */
+/* COLLAPSED RAIL */
 
 .sxa-sidebar.is-collapsed .sxa-sidebar-header {
   padding: 0 0 0 20px;
@@ -473,9 +527,7 @@
   transform: none;
 }
 
-/* =========================================
-   TOOLTIP (collapsed rail)
-========================================= */
+/* TOOLTIP */
 
 .sxa-tip {
   position: fixed;
@@ -509,9 +561,7 @@
   transform: translateY(-50%) rotate(45deg);
 }
 
-/* =========================================
-   KEYFRAMES
-========================================= */
+/* KEYFRAMES */
 
 @keyframes sxaSpin {
   to {
@@ -550,9 +600,7 @@
   }
 }
 
-/* =========================================
-   MOBILE / TABLET: off-canvas drawer
-========================================= */
+/* MOBILE / TABLET */
 
 @media (max-width: 900px) {
   .sxa-sidebar {
@@ -601,7 +649,9 @@
   .sxa-sidebar,
   .sxa-link,
   .sxa-link-icon,
-  .sxa-sidebar-overlay {
+  .sxa-sidebar-overlay,
+  .sxa-dropdown-menu,
+  .sxa-dropdown-arrow {
     transition: none;
   }
 
