@@ -1,6 +1,14 @@
+const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const generateToken = require("../utils/generateToken");
 const { sendSuccess } = require("../utils/apiResponse");
+
+const safeEqual = (a, b) => {
+  const hashA = crypto.createHash("sha256").update(String(a || "")).digest();
+  const hashB = crypto.createHash("sha256").update(String(b || "")).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+};
 
 // @desc    Register user (first user automatically gets admin role)
 // @route   POST /api/auth/register
@@ -143,10 +151,77 @@ const changePassword = async (req, res, next) => {
   }
 };
 
+// @desc    Admin Panel login using credentials stored in .env
+// @route   POST /api/auth/admin/login
+// @access  Public
+const adminLogin = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    const envEmail = process.env.ADMIN_EMAIL;
+    const envPassword = process.env.ADMIN_PASSWORD;
+    const envName = process.env.ADMIN_NAME || "Admin";
+
+    if (!envEmail || !envPassword) {
+      res.status(500);
+      throw new Error("Admin credentials are not configured on the server.");
+    }
+
+    const emailMatch = safeEqual(email.trim().toLowerCase(), envEmail.trim().toLowerCase());
+    const passwordMatch = safeEqual(password, envPassword);
+
+    if (!emailMatch || !passwordMatch) {
+      res.status(401);
+      throw new Error("Invalid admin email or password.");
+    }
+
+    const token = jwt.sign(
+      {
+        id: "env-admin",
+        email: envEmail.trim().toLowerCase(),
+        name: envName,
+        role: "admin",
+        isEnvAdmin: true,
+      },
+      process.env.JWT_SECRET,
+      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
+    );
+
+    return sendSuccess(res, 200, "Admin login successful.", {
+      token,
+      admin: {
+        id: "env-admin",
+        name: envName,
+        email: envEmail.trim().toLowerCase(),
+        role: "admin",
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get current logged-in admin profile
+// @route   GET /api/auth/admin/me
+// @access  Private (Admin)
+const getAdminMe = async (req, res, next) => {
+  try {
+    return sendSuccess(res, 200, "Admin session verified.", {
+      id: req.user.id || req.user._id,
+      name: req.user.name,
+      email: req.user.email,
+      role: req.user.role,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
   updateProfile,
   changePassword,
+  adminLogin,
+  getAdminMe,
 };

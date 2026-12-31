@@ -9,6 +9,9 @@ const {
   getMyOrders,
   getMyOrderById,
   resetPassword,
+  getAllUsers,
+  getUserById,
+  deleteUserById,
 } = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
 const { parseProfileUpload } = require("../middleware/uploadMiddleware");
@@ -16,12 +19,13 @@ const { validateRequest } = require("../middleware/validateMiddleware");
 
 const router = express.Router();
 
-router.use(protect);
+/* ================= LOGGED-IN USER SELF ROUTES ================= */
 
-router.get("/profile", getProfile);
+router.get("/profile", protect, getProfile);
 
 router.put(
   "/profile",
+  protect,
   parseProfileUpload,
   [
     body("name").optional().trim().notEmpty().withMessage("Name cannot be empty."),
@@ -33,6 +37,7 @@ router.put(
 
 router.post(
   "/addresses",
+  protect,
   [
     body("fullName").trim().notEmpty().withMessage("Full name is required."),
     body("phone").trim().notEmpty().withMessage("Phone number is required."),
@@ -44,14 +49,15 @@ router.post(
   addAddress
 );
 
-router.put("/addresses/:addressId", updateAddress);
-router.delete("/addresses/:addressId", deleteAddress);
+router.put("/addresses/:addressId", protect, updateAddress);
+router.delete("/addresses/:addressId", protect, deleteAddress);
 
-router.get("/orders", getMyOrders);
-router.get("/orders/:id", getMyOrderById);
+router.get("/orders", protect, getMyOrders);
+router.get("/orders/:id", protect, getMyOrderById);
 
 router.put(
   "/reset-password",
+  protect,
   [
     body("currentPassword").notEmpty().withMessage("Current password is required."),
     body("newPassword")
@@ -67,5 +73,12 @@ router.put(
   ],
   resetPassword
 );
+
+/* ================= ADMIN USERS MANAGEMENT ROUTES ================= */
+// Note: placed after static routes so /profile, /addresses, /orders are never shadowed.
+
+router.get("/", getAllUsers);
+router.get("/:id", getUserById);
+router.delete("/:id", deleteUserById);
 
 module.exports = router;

@@ -898,3 +898,47 @@
     padding-right: 0;
   }
 }
+
+/* ================= LONG TEXT OVERFLOW FIXES ================= */
+
+.sam-card,
+.sam-expanded,
+.sam-card-top,
+.sam-card-top > div,
+.sam-metrics > div {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sam-card h3,
+.sam-card p,
+.sam-card span,
+.sam-card strong,
+.sam-expanded p,
+.sam-service-tags span,
+.sam-details-btn,
+.sam-details-btn span,
+.sam-expanded-book {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.sam-service-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.sam-service-tags span {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.sam-details-btn,
+.sam-expanded-book {
+  white-space: normal;
+  text-align: left;
+}

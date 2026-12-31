@@ -26,7 +26,7 @@ import "./ServiceareaMain.css";
 // =====================================================
 
 // Add to your .env file: VITE_API_URL=http://localhost:5000
-const API_BASE_URL = import.meta.env.VITE_API_URL || "";
+const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:5002";
 
 const WHATSAPP_NUMBER = "919668738265";
 
@@ -193,22 +193,96 @@ const fallbackCities = [
 // HELPERS
 // =====================================================
 
-// Makes backend data safe to display (supports MongoDB _id)
-const normalizeCities = (data) =>
-  data.map((city) => ({
-    ...city,
-    id: city.id ?? city._id,
-    areas: (city.areas || []).map((area) => ({
-      ...area,
-      id: area.id ?? area._id,
-      pinCodes: area.pinCodes || [],
-      services: area.services || [],
-    })),
-  }));
+const htmlToPlainText = (html = "") => {
+  try {
+    return (
+      new DOMParser()
+        .parseFromString(
+          String(html).replace(/<\/(p|li|h\d|td)>|<br\s*\/?>/g, "$& "),
+          "text/html"
+        )
+        .body.textContent.replace(/\s+/g, " ")
+        .trim()
+    );
+  } catch {
+    return String(html).replace(/<[^>]*>/g, " ").trim();
+  }
+};
+
+const extractServices = (html = "") => {
+  try {
+    const doc = new DOMParser().parseFromString(String(html), "text/html");
+    const items = Array.from(doc.querySelectorAll("li"))
+      .map((li) => li.textContent.trim())
+      .filter(Boolean);
+    if (items.length > 0) return items;
+    const text = htmlToPlainText(html);
+    return text ? text.split(/[,;•\n]+/).map((s) => s.trim()).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+};
+
+// Makes backend data safe to display (supports flat MongoDB ServiceArea docs grouped by district)
+const normalizeCities = (data) => {
+  if (!Array.isArray(data) || data.length === 0) return [];
+
+  // Already grouped format
+  if (Array.isArray(data[0].areas)) {
+    return data.map((city) => ({
+      ...city,
+      id: city.id ?? city._id,
+      areas: (city.areas || []).map((area) => ({
+        ...area,
+        id: area.id ?? area._id,
+        pinCodes: area.pinCodes || [],
+        services: area.services || [],
+      })),
+    }));
+  }
+
+  // Flat MongoDB records from Admin Panel: group by district + state
+  const grouped = new Map();
+
+  data.forEach((doc) => {
+    const cityName = doc.district || doc.state || "Service Area";
+    const key = cityName.toLowerCase();
+    if (!grouped.has(key)) {
+      grouped.set(key, {
+        id: key.replace(/\s+/g, "-"),
+        city: cityName,
+        region: doc.state || "Odisha",
+        subtitle: `Trusted water purifier installation & service across ${cityName}.`,
+        areas: [],
+      });
+    }
+
+    const numericTds = Number(String(doc.inletTds || "").replace(/[^\d.]/g, ""));
+    const pinMatch = String(doc.address || "").match(/\b\d{6}\b/g) || [];
+
+    grouped.get(key).areas.push({
+      id: doc._id || doc.id,
+      name: doc.location || doc.address || cityName,
+      pinCodes: pinMatch,
+      tdsMin: numericTds > 0 ? numericTds : null,
+      tdsMax: numericTds > 0 ? numericTds : null,
+      responseHours: doc.response || null,
+      technicians: doc.technician || null,
+      description: htmlToPlainText(doc.description || ""),
+      services: extractServices(doc.availableService || ""),
+    });
+  });
+
+  return Array.from(grouped.values());
+};
 
 const formatTDS = (area) => {
   if (area.tdsMin == null || area.tdsMax == null) {
     return "Check on inspection";
+  }
+
+  if (area.tdsMin === area.tdsMax) {
+    return `${Number(area.tdsMin).toLocaleString("en-IN")} ppm`;
   }
 
   const min = Number(area.tdsMin).toLocaleString("en-IN");
@@ -358,7 +432,7 @@ function AreaCard({ area, isExpanded, onToggle }) {
 // =====================================================
 
 export default function ServiceareaMain() {
-  const [cities, setCities] = useState(fallbackCities);
+  const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
@@ -381,9 +455,7 @@ export default function ServiceareaMain() {
         const result = await response.json();
         const data = Array.isArray(result) ? result : result.data;
 
-        if (Array.isArray(data) && data.length > 0) {
-          setCities(normalizeCities(data));
-        }
+        setCities(Array.isArray(data) ? normalizeCities(data) : []);
       } catch (err) {
         if (err.name === "AbortError") return;
         console.error("Service area API error:", err);
@@ -556,14 +628,6 @@ export default function ServiceareaMain() {
               </button>
             ))}
           </div>
-
-          {/* Shown only during development */}
-          {error && import.meta.env.DEV && (
-            <div className="sam-api-notice">
-              Showing demonstration data because the service-area API is not
-              connected.
-            </div>
-          )}
 
           {/* RESULTS */}
           {loading ? (

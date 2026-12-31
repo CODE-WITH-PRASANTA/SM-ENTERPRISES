@@ -13,16 +13,29 @@ import AddServiceArea from "./Components/AddServiceArea/AddServiceArea";
 import ManageServiceArea from "./Components/ManageServiceArea/ManageServiceArea";
 import ContactInformation from "./Components/ContactInformation/ContactInformation";
 import Users from "./Components/Users/Users";
+import AdminLogin from "./Components/AdminLogin/AdminLogin";
+import ProtectedRoute from "./Components/ProtectedRoute/ProtectedRoute";
+import { AdminAuthProvider } from "./context/AdminAuthContext";
 
 const App = () => {
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={<Navigate to="/admin/dashboard" replace />}
-      />
+    <AdminAuthProvider>
+      <Routes>
+        <Route path="/login" element={<AdminLogin />} />
 
-      <Route path="/admin" element={<MainLayout />}>
+        <Route
+          path="/"
+          element={<Navigate to="/admin/dashboard" replace />}
+        />
+
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <MainLayout />
+            </ProtectedRoute>
+          }
+        >
         <Route
           index
           element={<Navigate to="dashboard" replace />}
@@ -38,6 +51,10 @@ const App = () => {
         <Route path="/admin/settings" element={<Settings/>} />
         <Route
   path="/admin/service-area/add"
+  element={<AddServiceArea />}
+/>
+<Route
+  path="/admin/service-area/add/:id"
   element={<AddServiceArea />}
 />
 <Route
@@ -60,6 +77,7 @@ const App = () => {
         element={<Navigate to="/admin/dashboard" replace />}
       />
     </Routes>
+    </AdminAuthProvider>
   );
 };
 

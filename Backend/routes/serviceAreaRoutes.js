@@ -7,7 +7,6 @@ const {
   updateServiceArea,
   deleteServiceArea,
 } = require("../controllers/serviceAreaController");
-const { protect, authorize } = require("../middleware/authMiddleware");
 const { validateRequest } = require("../middleware/validateMiddleware");
 
 const router = express.Router();
@@ -17,18 +16,19 @@ router.get("/:id", getServiceAreaById);
 
 router.post(
   "/",
-  protect,
-  authorize("admin"),
   [
-    body("city").trim().notEmpty().withMessage("City name is required."),
-    body("cards")
-      .isArray({ min: 1 })
-      .withMessage("At least one service card is required."),
-    body("cards.*.name").trim().notEmpty().withMessage("Card area name is required."),
-    body("cards.*.pincode").trim().notEmpty().withMessage("Card pincode is required."),
-    body("cards.*.inletTds").trim().notEmpty().withMessage("Card inlet TDS is required."),
-    body("cards.*.response").trim().notEmpty().withMessage("Card response time is required."),
-    body("cards.*.technicians").trim().notEmpty().withMessage("Card technicians field is required."),
+    body("state").trim().notEmpty().withMessage("State is required."),
+    body("district").trim().notEmpty().withMessage("District is required."),
+    body("address").trim().notEmpty().withMessage("Locality address is required."),
+    body("location").trim().notEmpty().withMessage("Location is required."),
+    body("inletTds").notEmpty().withMessage("Inlet TDS is required."),
+    body("response").trim().notEmpty().withMessage("Response time is required."),
+    body("technician").trim().notEmpty().withMessage("Technician is required."),
+    body("description").trim().notEmpty().withMessage("Description is required."),
+    body("availableService")
+      .trim()
+      .notEmpty()
+      .withMessage("Available service is required."),
     validateRequest,
   ],
   createServiceArea
@@ -36,19 +36,16 @@ router.post(
 
 router.put(
   "/:id",
-  protect,
-  authorize("admin"),
   [
-    body("city").optional().trim().notEmpty().withMessage("City name cannot be empty."),
-    body("cards")
-      .optional()
-      .isArray({ min: 1 })
-      .withMessage("At least one service card is required."),
+    body("state").optional().trim().notEmpty().withMessage("State cannot be empty."),
+    body("district").optional().trim().notEmpty().withMessage("District cannot be empty."),
+    body("address").optional().trim().notEmpty().withMessage("Address cannot be empty."),
+    body("location").optional().trim().notEmpty().withMessage("Location cannot be empty."),
     validateRequest,
   ],
   updateServiceArea
 );
 
-router.delete("/:id", protect, authorize("admin"), deleteServiceArea);
+router.delete("/:id", deleteServiceArea);
 
 module.exports = router;

@@ -1,5 +1,6 @@
 const User = require("../models/User");
 const Order = require("../models/Order");
+const Address = require("../models/Address");
 const { sendSuccess } = require("../utils/apiResponse");
 const { toPublicUploadUrl, deleteUploadedFile } = require("../utils/fileHelper");
 
@@ -231,6 +232,126 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+// @desc    Get all registered users (with address/order stats) for Admin Panel
+// @route   GET /api/users
+// @access  Public (ready for Admin auth when login UI is added)
+const getAllUsers = async (req, res, next) => {
+  try {
+    const { search, role } = req.query;
+    const filter = {};
+
+    if (role && role !== "All") {
+      filter.role = role;
+    }
+
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+        { phone: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const users = await User.find(filter).select("-password").sort({ createdAt: -1 });
+
+    const [addressCounts, orderStats] = await Promise.all([
+      Address.aggregate([
+        { $group: { _id: "$userId", count: { $sum: 1 } } },
+      ]),
+      Order.aggregate([
+        { $match: { userId: { $ne: null } } },
+        {
+          $group: {
+            _id: "$userId",
+            orderCount: { $sum: 1 },
+            totalSpent: {
+              $sum: {
+                $cond: [
+                  { $eq: ["$paymentStatus", "Paid"] },
+                  "$totalAmount",
+                  0,
+                ],
+              },
+            },
+          },
+        },
+      ]),
+    ]);
+
+    const addrMap = new Map(addressCounts.map((a) => [String(a._id), a.count]));
+    const orderMap = new Map(orderStats.map((o) => [String(o._id), o]));
+
+    const enriched = users.map((user) => {
+      const obj = user.toObject();
+      const key = String(user._id);
+      const oStats = orderMap.get(key);
+      return {
+        ...obj,
+        addressCount: addrMap.get(key) || (Array.isArray(obj.addresses) ? obj.addresses.length : 0),
+        orderCount: oStats?.orderCount || 0,
+        totalSpent: oStats?.totalSpent || 0,
+      };
+    });
+
+    return sendSuccess(res, 200, "Users fetched successfully.", enriched);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Get single user details with addresses and orders for Admin Panel
+// @route   GET /api/users/:id
+// @access  Public (ready for Admin auth when login UI is added)
+const getUserById = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id).select("-password");
+    if (!user) {
+      res.status(404);
+      throw new Error("User not found.");
+    }
+
+    const orderCriteria = [{ userId: user._id }];
+    if (user.phone) orderCriteria.push({ phone: user.phone });
+
+    const [addresses, orders] = await Promise.all([
+      Address.find({ userId: user._id }).sort({ isDefault: -1, createdAt: -1 }),
+      Order.find({ $or: orderCriteria }).sort({ createdAt: -1 }),
+    ]);
+
+    return sendSuccess(res, 200, "User details fetched successfully.", {
+      user,
+      addresses,
+      orders,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Delete a user and clean up their addresses & avatar
+// @route   DELETE /api/users/:id
+// @access  Public (ready for Admin auth when login UI is added)
+const deleteUserById = async (req, res, next) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      res.status(404);
+      throw new Error("User not found.");
+    }
+
+    const oldAvatar = user.avatar;
+    await Promise.all([
+      Address.deleteMany({ userId: user._id }),
+      user.deleteOne(),
+    ]);
+    deleteUploadedFile(oldAvatar);
+
+    return sendSuccess(res, 200, "User deleted successfully.", { id: req.params.id });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -240,4 +361,7 @@ module.exports = {
   getMyOrders,
   getMyOrderById,
   resetPassword,
+  getAllUsers,
+  getUserById,
+  deleteUserById,
 };

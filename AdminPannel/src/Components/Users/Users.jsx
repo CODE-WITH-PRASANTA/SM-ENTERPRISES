@@ -1,118 +1,512 @@
-import React, { useState } from "react";
-import { Phone, Mail, Trash2, Search, Ban, CircleCheck } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Users as UsersIcon,
+  UserCheck,
+  ShieldCheck,
+  ShoppingBag,
+  Search,
+  Eye,
+  Trash2,
+  X,
+  Mail,
+  Phone,
+  MapPin,
+  CalendarDays,
+  AlertTriangle,
+  Package,
+  RefreshCw,
+} from "lucide-react";
 import "./Users.css";
 
-// Dummy data: API connect hone ke baad hata dena
-const DUMMY_USERS = [
-  { id: 1, name: "Rakesh Sahoo", phone: "9000000001", email: "rakesh@example.com", city: "Bhubaneswar", joined: "2026-12-20", orders: 3, status: "Active" },
-  { id: 2, name: "Priya Das", phone: "9000000002", email: "priya@example.com", city: "Cuttack", joined: "2026-11-14", orders: 1, status: "Active" },
-  { id: 3, name: "Amit Kumar", phone: "9000000003", email: "amit@example.com", city: "Ranchi", joined: "2026-10-02", orders: 0, status: "Blocked" },
-];
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const USERS_API = `${API_BASE}/api/users`;
 
-const STATUSES = ["Active", "Blocked"];
-const HEADINGS = ["User", "City", "Joined", "Orders", "Status", "Actions"];
+const resolveAvatar = (url = "") => {
+  if (!url) return "";
+  if (url.startsWith("/uploads/")) return `${API_BASE}${url}`;
+  return url;
+};
 
-const formatDate = (value) =>
-  new Date(value).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+const formatINR = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
-export default function Users({ data = DUMMY_USERS }) {
-  const [users, setUsers] = useState(data);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("All");
+const formatDate = (date) => {
+  if (!date) return "—";
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return "—";
+  return parsed.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+};
 
-  const q = search.trim().toLowerCase();
-  const list = users.filter(
-    (u) =>
-      (filter === "All" || u.status === filter) &&
-      [u.name, u.phone, u.email, u.city].join(" ").toLowerCase().includes(q)
+function UserAvatar({ user, size = "sm" }) {
+  const [failed, setFailed] = useState(false);
+  const src = resolveAvatar(user?.avatar || "");
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  return (
+    <span className={`usr-avatar ${size === "lg" ? "is-lg" : ""}`}>
+      {src && !failed ? (
+        <img
+          src={src}
+          alt={user?.name || "User"}
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        (user?.name || "U").charAt(0).toUpperCase()
+      )}
+    </span>
   );
+}
 
-  const toggleStatus = (user) => {
-    const next = user.status === "Active" ? "Blocked" : "Active";
-    if (window.confirm(`Change ${user.name} to ${next}?`)) {
-      setUsers((all) => all.map((u) => (u.id === user.id ? { ...u, status: next } : u)));
+export default function Users() {
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("All");
+  const [toast, setToast] = useState("");
+
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailData, setDetailData] = useState(null);
+
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const res = await fetch(USERS_API);
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to load users.");
+      }
+      setUsers(Array.isArray(json.data) ? json.data : []);
+    } catch (err) {
+      setToast(err.message || "Unable to connect to backend server.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const remove = (user) => {
-    if (window.confirm(`Delete ${user.name}?`)) {
-      setUsers((all) => all.filter((u) => u.id !== user.id));
+  useEffect(() => {
+    fetchUsers();
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const openDetails = async (user) => {
+    setDetailOpen(true);
+    setDetailLoading(true);
+    setDetailData({ user, addresses: [], orders: [] });
+    try {
+      const res = await fetch(`${USERS_API}/${user._id}`);
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to load user details.");
+      }
+      setDetailData(json.data);
+    } catch (err) {
+      setToast(err.message || "Unable to load user details.");
+    } finally {
+      setDetailLoading(false);
     }
   };
+
+  const closeDetails = () => {
+    setDetailOpen(false);
+    setDetailData(null);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      setDeleting(true);
+      const res = await fetch(`${USERS_API}/${deleteTarget._id}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to delete user.");
+      }
+      setUsers((prev) => prev.filter((u) => u._id !== deleteTarget._id));
+      setToast(`"${deleteTarget.name}" deleted successfully.`);
+      setDeleteTarget(null);
+    } catch (err) {
+      setToast(err.message || "Unable to delete user.");
+      setDeleteTarget(null);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const filteredUsers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return users.filter((u) => {
+      const matchesRole = roleFilter === "All" || u.role === roleFilter;
+      const matchesSearch =
+        !q ||
+        [u.name, u.email, u.phone].some((val) =>
+          String(val || "").toLowerCase().includes(q)
+        );
+      return matchesRole && matchesSearch;
+    });
+  }, [users, search, roleFilter]);
+
+  const customerCount = users.filter((u) => u.role === "user").length;
+  const adminCount = users.filter((u) => u.role === "admin").length;
+  const totalOrders = users.reduce((sum, u) => sum + Number(u.orderCount || 0), 0);
 
   return (
     <div className="usr-page">
-      <header className="usr-header">
-        <h1>Users</h1>
-        <p>Customers registered on the SM Enterprise website.</p>
+      {/* HEADER */}
+      <header className="usr-head">
+        <div className="usr-head-main">
+          <span className="usr-head-icon">
+            <UsersIcon size={24} />
+          </span>
+          <div>
+            <h1>Users</h1>
+            <p>View registered customers, saved addresses, and order activity.</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="usr-refresh-btn"
+          onClick={fetchUsers}
+          disabled={loading}
+        >
+          <RefreshCw size={15} className={loading ? "is-spin" : ""} />
+          <span>Refresh</span>
+        </button>
       </header>
 
+      {/* STATS */}
       <div className="usr-stats">
-        {["All", ...STATUSES].map((s) => (
-          <button type="button" key={s} aria-pressed={filter === s}
-            className={`usr-stat ${filter === s ? "active" : ""}`} onClick={() => setFilter(s)}>
-            <strong>{s === "All" ? users.length : users.filter((u) => u.status === s).length}</strong>
-            {s}
-          </button>
-        ))}
+        <div className="usr-stat">
+          <span className="usr-stat-icon is-blue">
+            <UsersIcon size={20} />
+          </span>
+          <div>
+            <small>Total Users</small>
+            <strong>{users.length}</strong>
+          </div>
+        </div>
+
+        <div className="usr-stat">
+          <span className="usr-stat-icon is-sky">
+            <UserCheck size={20} />
+          </span>
+          <div>
+            <small>Customers</small>
+            <strong>{customerCount}</strong>
+          </div>
+        </div>
+
+        <div className="usr-stat">
+          <span className="usr-stat-icon is-navy">
+            <ShieldCheck size={20} />
+          </span>
+          <div>
+            <small>Admins</small>
+            <strong>{adminCount}</strong>
+          </div>
+        </div>
+
+        <div className="usr-stat">
+          <span className="usr-stat-icon is-green">
+            <ShoppingBag size={20} />
+          </span>
+          <div>
+            <small>Total Orders</small>
+            <strong>{totalOrders}</strong>
+          </div>
+        </div>
       </div>
 
-      <section className="usr-card">
-        <label className="usr-search">
-          <Search size={18} />
-          <input type="search" aria-label="Search users" placeholder="Search name, phone, email or city"
-            value={search} onChange={(e) => setSearch(e.target.value)} />
-        </label>
+      {/* TABLE PANEL */}
+      <section className="usr-panel">
+        <div className="usr-toolbar">
+          <div className="usr-search">
+            <Search size={16} />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name, email or phone..."
+              aria-label="Search users"
+            />
+          </div>
 
-        <table className="usr-table">
-          <thead>
-            <tr>{HEADINGS.map((h) => <th key={h}>{h}</th>)}</tr>
-          </thead>
-          <tbody>
-            {list.map((u) => (
-              <tr key={u.id}>
-                <td className="usr-wide">
-                  <div className="usr-person">
-                    <span className="usr-avatar">{u.name.charAt(0)}</span>
-                    <div>
-                      <strong>{u.name}</strong>
-                      <span>+91 {u.phone}</span>
-                      <span>{u.email}</span>
-                    </div>
-                  </div>
-                </td>
-                <td data-label="City">{u.city}</td>
-                <td data-label="Joined">{formatDate(u.joined)}</td>
-                <td data-label="Orders">{u.orders}</td>
-                <td data-label="Status">
-                  <span className={`usr-badge ${u.status.toLowerCase()}`}>{u.status}</span>
-                </td>
-                <td className="usr-wide">
-                  <div className="usr-actions">
-                    <a href={`tel:+91${u.phone}`} aria-label={`Call ${u.name}`} title="Call">
-                      <Phone size={17} />
-                    </a>
-                    <a href={`mailto:${u.email}`} aria-label={`Email ${u.name}`} title="Email">
-                      <Mail size={17} />
-                    </a>
-                    <button type="button" onClick={() => toggleStatus(u)}
-                      aria-label={`${u.status === "Active" ? "Block" : "Unblock"} ${u.name}`}
-                      title={u.status === "Active" ? "Block" : "Unblock"}>
-                      {u.status === "Active" ? <Ban size={17} /> : <CircleCheck size={17} />}
-                    </button>
-                    <button type="button" className="danger" onClick={() => remove(u)}
-                      aria-label={`Delete ${u.name}`} title="Delete">
-                      <Trash2 size={17} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+          <select
+            className="usr-select"
+            value={roleFilter}
+            onChange={(e) => setRoleFilter(e.target.value)}
+            aria-label="Filter by role"
+          >
+            <option value="All">All Roles</option>
+            <option value="user">Customers</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
 
-        {list.length === 0 && <p className="usr-empty">No users found.</p>}
+        {loading ? (
+          <div className="usr-empty">
+            <UsersIcon size={34} />
+            <h3>Loading users...</h3>
+            <p>Fetching registered accounts from database.</p>
+          </div>
+        ) : filteredUsers.length === 0 ? (
+          <div className="usr-empty">
+            <UsersIcon size={34} />
+            <h3>No users found</h3>
+            <p>Users who register or login on the website will appear here.</p>
+          </div>
+        ) : (
+          <div className="usr-table-wrap">
+            <table className="usr-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Phone</th>
+                  <th>Addresses</th>
+                  <th>Orders</th>
+                  <th>Spent</th>
+                  <th>Joined</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredUsers.map((user) => (
+                  <tr key={user._id}>
+                    <td>
+                      <div className="usr-identity">
+                        <UserAvatar user={user} />
+                        <div className="usr-id-text">
+                          <strong>{user.name}</strong>
+                          <small>{user.email}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{user.phone || "—"}</td>
+                    <td>
+                      <span className="usr-num-pill">{user.addressCount || 0}</span>
+                    </td>
+                    <td>
+                      <span className="usr-num-pill">{user.orderCount || 0}</span>
+                    </td>
+                    <td className="usr-spent">{formatINR(user.totalSpent)}</td>
+                    <td className="usr-date">{formatDate(user.createdAt)}</td>
+                    <td>
+                      <div className="usr-actions">
+                        <button
+                          type="button"
+                          className="usr-icon-btn is-view"
+                          onClick={() => openDetails(user)}
+                          title="View user details"
+                          aria-label={`View ${user.name}`}
+                        >
+                          <Eye size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          className="usr-icon-btn is-del"
+                          onClick={() => setDeleteTarget(user)}
+                          title="Delete user"
+                          aria-label={`Delete ${user.name}`}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
+
+      {/* USER DETAILS MODAL */}
+      {detailOpen && detailData && (
+        <div className="usr-overlay" onClick={closeDetails}>
+          <div
+            className="usr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="User details"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="usr-modal-head">
+              <div className="usr-modal-user">
+                <UserAvatar user={detailData.user} size="lg" />
+                <div>
+                  <h2>{detailData.user.name}</h2>
+                  <span className={`usr-role is-${detailData.user.role || "user"}`}>
+                    {detailData.user.role === "admin" ? "Admin" : "Customer"}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="usr-close"
+                onClick={closeDetails}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </header>
+
+            <div className="usr-modal-body">
+              <div className="usr-contact-grid">
+                <div>
+                  <Mail size={15} />
+                  <span>{detailData.user.email}</span>
+                </div>
+                <div>
+                  <Phone size={15} />
+                  <span>{detailData.user.phone || "Not provided"}</span>
+                </div>
+                <div>
+                  <CalendarDays size={15} />
+                  <span>Joined {formatDate(detailData.user.createdAt)}</span>
+                </div>
+              </div>
+
+              {detailLoading ? (
+                <p className="usr-muted">Loading addresses and orders...</p>
+              ) : (
+                <>
+                  <div className="usr-section">
+                    <h3>
+                      <MapPin size={15} />
+                      <span>Saved Addresses ({detailData.addresses.length})</span>
+                    </h3>
+                    {detailData.addresses.length === 0 ? (
+                      <p className="usr-muted">No saved addresses yet.</p>
+                    ) : (
+                      <div className="usr-mini-list">
+                        {detailData.addresses.map((addr) => (
+                          <div className="usr-mini-card" key={addr._id}>
+                            <div className="usr-mini-top">
+                              <span className="usr-tag">{addr.label}</span>
+                              {addr.isDefault && (
+                                <span className="usr-tag is-gold">Default</span>
+                              )}
+                            </div>
+                            <strong>{addr.fullName}</strong>
+                            <small>
+                              {addr.street}, {addr.city}, {addr.state} - {addr.pincode}
+                            </small>
+                            <small>Phone: {addr.phone}</small>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="usr-section">
+                    <h3>
+                      <Package size={15} />
+                      <span>Orders ({detailData.orders.length})</span>
+                    </h3>
+                    {detailData.orders.length === 0 ? (
+                      <p className="usr-muted">No orders placed yet.</p>
+                    ) : (
+                      <div className="usr-mini-list">
+                        {detailData.orders.map((ord) => (
+                          <div className="usr-mini-card" key={ord._id}>
+                            <div className="usr-mini-top">
+                              <strong>{ord.orderId}</strong>
+                              <div className="usr-pill-row">
+                                <span
+                                  className={`usr-order-pill is-${String(
+                                    ord.status
+                                  ).toLowerCase()}`}
+                                >
+                                  {ord.status}
+                                </span>
+                                <span
+                                  className={`usr-pay-pill is-${String(
+                                    ord.paymentStatus
+                                  ).toLowerCase()}`}
+                                >
+                                  {ord.paymentStatus}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="usr-mini-mid">
+                              <span>
+                                {ord.product} × {ord.quantity}
+                              </span>
+                              <strong>{formatINR(ord.totalAmount)}</strong>
+                            </div>
+                            <small>
+                              {ord.payment} • {formatDate(ord.createdAt)}
+                            </small>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRM MODAL */}
+      {deleteTarget && (
+        <div className="usr-overlay" onClick={() => setDeleteTarget(null)}>
+          <div
+            className="usr-modal usr-confirm"
+            role="alertdialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="usr-confirm-body">
+              <span className="usr-warn-icon">
+                <AlertTriangle size={26} />
+              </span>
+              <h3>Delete "{deleteTarget.name}"?</h3>
+              <p>This will remove the user account and all their saved addresses.</p>
+            </div>
+            <footer className="usr-confirm-foot">
+              <button
+                type="button"
+                className="usr-btn-sec"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="usr-btn-del"
+                onClick={confirmDelete}
+                disabled={deleting}
+              >
+                {deleting ? "Deleting..." : "Delete User"}
+              </button>
+            </footer>
+          </div>
+        </div>
+      )}
+
+      {toast && (
+        <div className="usr-toast" role="status">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

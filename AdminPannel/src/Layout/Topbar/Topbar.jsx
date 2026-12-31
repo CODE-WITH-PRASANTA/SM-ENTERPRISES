@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import "./Topbar.css";
+import { useAdminAuth } from "../../context/AdminAuthContext";
 
 /* Sample notifications. Replace with data from your API. */
 const INITIAL_NOTIFICATIONS = [
@@ -47,6 +48,7 @@ const Topbar = ({
 }) => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { admin, logout } = useAdminAuth();
 
   /* ---------- state ---------- */
   const [notifOpen, setNotifOpen] = useState(false);
@@ -106,11 +108,8 @@ const Topbar = ({
 
   const handleLogout = () => {
     setProfileOpen(false);
-
-    // Add your real logout logic here, for example:
-    // localStorage.removeItem("token");
-
-    navigate("/login");
+    logout();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -235,7 +234,7 @@ const Topbar = ({
             </span>
 
             <span className="sxa-profile-info">
-              <span className="sxa-profile-name">Admin</span>
+              <span className="sxa-profile-name">{admin?.name || "Admin"}</span>
               <span className="sxa-profile-role">Administrator</span>
             </span>
 
@@ -250,8 +249,8 @@ const Topbar = ({
                 </span>
 
                 <span className="sxa-profile-info">
-                  <strong>Admin</strong>
-                  <small>Administrator</small>
+                  <strong>{admin?.name || "Admin"}</strong>
+                  <small>{admin?.email || "Administrator"}</small>
                 </span>
               </div>
 

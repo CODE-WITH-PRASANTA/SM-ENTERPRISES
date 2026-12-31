@@ -6,8 +6,10 @@ const {
   getMe,
   updateProfile,
   changePassword,
+  adminLogin,
+  getAdminMe,
 } = require("../controllers/authController");
-const { protect } = require("../middleware/authMiddleware");
+const { protect, authorize } = require("../middleware/authMiddleware");
 const { validateRequest } = require("../middleware/validateMiddleware");
 
 const router = express.Router();
@@ -34,6 +36,18 @@ router.post(
   ],
   login
 );
+
+router.post(
+  "/admin/login",
+  [
+    body("email").trim().isEmail().withMessage("Valid admin email is required."),
+    body("password").notEmpty().withMessage("Password is required."),
+    validateRequest,
+  ],
+  adminLogin
+);
+
+router.get("/admin/me", protect, authorize("admin"), getAdminMe);
 
 router.get("/me", protect, getMe);
 

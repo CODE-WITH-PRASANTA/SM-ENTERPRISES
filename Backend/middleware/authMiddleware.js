@@ -13,6 +13,19 @@ const protect = async (req, res, next) => {
     const token = authHeader.split(" ")[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    // Handle env-based Admin Panel sessions without querying MongoDB User collection
+    if (decoded.isEnvAdmin && decoded.role === "admin") {
+      req.user = {
+        _id: "env-admin",
+        id: "env-admin",
+        name: process.env.ADMIN_NAME || "Admin",
+        email: process.env.ADMIN_EMAIL || decoded.email,
+        role: "admin",
+        isEnvAdmin: true,
+      };
+      return next();
+    }
+
     const user = await User.findById(decoded.id).select("-password");
     if (!user) {
       res.status(401);

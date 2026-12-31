@@ -6,19 +6,24 @@ const { sendSuccess } = require("../utils/apiResponse");
 // @access  Public
 const getServiceAreas = async (req, res, next) => {
   try {
-    const { search, city } = req.query;
+    const { search, state, district } = req.query;
     const filter = {};
 
-    if (city && city !== "all") {
-      filter.city = { $regex: city, $options: "i" };
+    if (state && state !== "All") {
+      filter.state = { $regex: `^${state}$`, $options: "i" };
+    }
+
+    if (district && district !== "all") {
+      filter.district = { $regex: district, $options: "i" };
     }
 
     if (search) {
       filter.$or = [
-        { city: { $regex: search, $options: "i" } },
-        { region: { $regex: search, $options: "i" } },
-        { "cards.name": { $regex: search, $options: "i" } },
-        { "cards.pincode": { $regex: search, $options: "i" } },
+        { state: { $regex: search, $options: "i" } },
+        { district: { $regex: search, $options: "i" } },
+        { location: { $regex: search, $options: "i" } },
+        { address: { $regex: search, $options: "i" } },
+        { technician: { $regex: search, $options: "i" } },
       ];
     }
 
@@ -48,19 +53,34 @@ const getServiceAreaById = async (req, res, next) => {
 
 // @desc    Create a new service area
 // @route   POST /api/service-areas
-// @access  Private (Admin)
+// @access  Public (ready for Admin auth when login UI is added)
 const createServiceArea = async (req, res, next) => {
   try {
-    const { city, region, description, cards } = req.body;
+    const {
+      state,
+      district,
+      address,
+      location,
+      inletTds,
+      response,
+      technician,
+      description,
+      availableService,
+    } = req.body;
 
     const area = await ServiceArea.create({
-      city,
-      region: region || "",
-      description: description || "",
-      cards,
+      state,
+      district,
+      address,
+      location,
+      inletTds: String(inletTds),
+      response,
+      technician,
+      description,
+      availableService,
     });
 
-    return sendSuccess(res, 201, "Service area created successfully.", area);
+    return sendSuccess(res, 201, "Service area saved successfully.", area);
   } catch (error) {
     next(error);
   }
@@ -68,7 +88,7 @@ const createServiceArea = async (req, res, next) => {
 
 // @desc    Update a service area
 // @route   PUT /api/service-areas/:id
-// @access  Private (Admin)
+// @access  Public (ready for Admin auth when login UI is added)
 const updateServiceArea = async (req, res, next) => {
   try {
     const area = await ServiceArea.findById(req.params.id);
@@ -77,11 +97,23 @@ const updateServiceArea = async (req, res, next) => {
       throw new Error("Service area not found.");
     }
 
-    const { city, region, description, cards } = req.body;
-    if (city !== undefined) area.city = city;
-    if (region !== undefined) area.region = region;
-    if (description !== undefined) area.description = description;
-    if (cards !== undefined) area.cards = cards;
+    const fields = [
+      "state",
+      "district",
+      "address",
+      "location",
+      "inletTds",
+      "response",
+      "technician",
+      "description",
+      "availableService",
+    ];
+
+    fields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        area[field] = field === "inletTds" ? String(req.body[field]) : req.body[field];
+      }
+    });
 
     const updated = await area.save();
     return sendSuccess(res, 200, "Service area updated successfully.", updated);
@@ -92,7 +124,7 @@ const updateServiceArea = async (req, res, next) => {
 
 // @desc    Delete a service area
 // @route   DELETE /api/service-areas/:id
-// @access  Private (Admin)
+// @access  Public (ready for Admin auth when login UI is added)
 const deleteServiceArea = async (req, res, next) => {
   try {
     const area = await ServiceArea.findById(req.params.id);
@@ -102,7 +134,9 @@ const deleteServiceArea = async (req, res, next) => {
     }
 
     await area.deleteOne();
-    return sendSuccess(res, 200, "Service area deleted successfully.", { id: req.params.id });
+    return sendSuccess(res, 200, "Service area deleted successfully.", {
+      id: req.params.id,
+    });
   } catch (error) {
     next(error);
   }

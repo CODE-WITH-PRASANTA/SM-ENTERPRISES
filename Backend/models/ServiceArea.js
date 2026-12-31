@@ -1,21 +1,26 @@
 const mongoose = require("mongoose");
 
-const serviceCardSchema = new mongoose.Schema(
+const serviceAreaSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: [true, "Area name is required"],
-      trim: true,
-    },
-    pincode: {
-      type: String,
-      required: [true, "Pincode is required"],
-      trim: true,
-    },
     state: {
       type: String,
+      required: [true, "State is required"],
       trim: true,
-      default: "Odisha",
+    },
+    district: {
+      type: String,
+      required: [true, "District is required"],
+      trim: true,
+    },
+    address: {
+      type: String,
+      required: [true, "Locality address is required"],
+      trim: true,
+    },
+    location: {
+      type: String,
+      required: [true, "Location name is required"],
+      trim: true,
     },
     inletTds: {
       type: String,
@@ -27,52 +32,20 @@ const serviceCardSchema = new mongoose.Schema(
       required: [true, "Response time is required"],
       trim: true,
     },
-    technicians: {
+    technician: {
       type: String,
-      required: [true, "Technicians count is required"],
+      required: [true, "Technician name is required"],
       trim: true,
-    },
-    highlight: {
-      type: String,
-      trim: true,
-      default: "TDS test on inspection",
-    },
-    details: {
-      type: String,
-      trim: true,
-      default: "",
-    },
-    services: {
-      type: [String],
-      default: ["RO Installation", "RO Repair", "AMC Service"],
-    },
-  },
-  { _id: true }
-);
-
-const serviceAreaSchema = new mongoose.Schema(
-  {
-    city: {
-      type: String,
-      required: [true, "City name is required"],
-      trim: true,
-    },
-    region: {
-      type: String,
-      trim: true,
-      default: "",
     },
     description: {
       type: String,
+      required: [true, "Description is required"],
       trim: true,
-      default: "",
     },
-    cards: {
-      type: [serviceCardSchema],
-      validate: {
-        validator: (arr) => Array.isArray(arr) && arr.length > 0,
-        message: "At least one service area card is required.",
-      },
+    availableService: {
+      type: String,
+      required: [true, "Available service is required"],
+      trim: true,
     },
   },
   {

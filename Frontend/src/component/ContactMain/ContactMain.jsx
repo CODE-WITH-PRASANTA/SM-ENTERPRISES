@@ -16,6 +16,9 @@ import "./ContactMain.css";
 
 /* ========== BUSINESS DETAILS ========== */
 
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const ENQUIRIES_API = `${API_BASE}/api/enquiries`;
+
 const BUSINESS_NAME = "SM ENTERPRISE";
 const WHATSAPP_NUMBER = "919668738265";
 const PHONE_DISPLAY = "+91 96687 38265";
@@ -98,6 +101,8 @@ const ContactMain = () => {
   const [values, setValues] = useState(INITIAL_VALUES);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState("idle");
+  const [submitting, setSubmitting] = useState(false);
+  const [apiError, setApiError] = useState("");
 
   /* Scroll reveal */
   useEffect(() => {
@@ -153,8 +158,9 @@ const ContactMain = () => {
     setErrors((prev) => ({ ...prev, [name]: validateField(name, value) }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setApiError("");
 
     const foundErrors = validateAll(values);
     setErrors(foundErrors);
@@ -165,40 +171,33 @@ const ContactMain = () => {
       return;
     }
 
-    const whatsappMessage = [
-      `Hello ${BUSINESS_NAME},`,
-      "",
-      "I am interested in your water purifier products and services.",
-      "",
-      "CUSTOMER DETAILS",
-      "------------------------",
-      `Name: ${values.name.trim()}`,
-      `Phone: ${values.phone}`,
-      `Email: ${values.email.trim() || "Not provided"}`,
-      "",
-      "ENQUIRY DETAILS",
-      "------------------------",
-      `Enquiry Type: ${values.subject}`,
-      "",
-      "Message:",
-      values.message.trim(),
-      "",
-      `I found your contact form on the ${BUSINESS_NAME} website.`,
-    ].join("\n");
+    try {
+      setSubmitting(true);
+      const res = await fetch(ENQUIRIES_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: values.name.trim(),
+          phone: values.phone,
+          email: values.email.trim(),
+          subject: values.subject,
+          message: values.message.trim(),
+        }),
+      });
 
-    const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      whatsappMessage
-    )}`;
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Unable to submit enquiry.");
+      }
 
-    const newWindow = window.open(whatsappURL, "_blank");
-
-    if (newWindow) {
-      newWindow.opener = null;
       setStatus("success");
       setValues(INITIAL_VALUES);
       setErrors({});
-    } else {
+    } catch (err) {
       setStatus("error");
+      setApiError(err.message || "Unable to submit enquiry. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -453,22 +452,22 @@ const ContactMain = () => {
 
                 <p className="ContactMain-form-note">
                   <ShieldCheck />
-                  Your enquiry will be prepared in WhatsApp for you to review
-                  and send.
+                  Your enquiry will be saved and our team will contact you
+                  shortly.
                 </p>
 
                 <div className="ContactMain-status" aria-live="polite">
                   {status === "success" && (
                     <p className="ContactMain-status-success">
                       <CheckCircle2 />
-                      WhatsApp opened. Please press Send to deliver your
-                      enquiry to {BUSINESS_NAME}.
+                      Thank you! Your enquiry has been submitted successfully.
+                      Our team at {BUSINESS_NAME} will contact you soon.
                     </p>
                   )}
                   {status === "error" && (
                     <p className="ContactMain-status-error">
-                      WhatsApp could not be opened. Please contact us directly
-                      at {PHONE_DISPLAY}.
+                      {apiError ||
+                        `Unable to submit your enquiry. Please contact us directly at ${PHONE_DISPLAY}.`}
                     </p>
                   )}
                 </div>

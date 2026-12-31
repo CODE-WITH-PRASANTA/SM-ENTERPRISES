@@ -34,7 +34,7 @@ const enquirySchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["New", "In Progress", "Resolved"],
+      enum: ["New", "Contacted", "Closed", "In Progress", "Resolved"],
       default: "New",
     },
   },

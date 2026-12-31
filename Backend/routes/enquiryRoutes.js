@@ -6,7 +6,6 @@ const {
   updateEnquiryStatus,
   deleteEnquiry,
 } = require("../controllers/enquiryController");
-const { protect, authorize } = require("../middleware/authMiddleware");
 const { validateRequest } = require("../middleware/validateMiddleware");
 
 const router = express.Router();
@@ -19,7 +18,11 @@ router.post(
       .trim()
       .matches(/^[6-9]\d{9}$/)
       .withMessage("Enter a valid 10-digit mobile number."),
-    body("email").optional({ checkFalsy: true }).trim().isEmail().withMessage("Enter a valid email address."),
+    body("email")
+      .optional({ checkFalsy: true })
+      .trim()
+      .isEmail()
+      .withMessage("Enter a valid email address."),
     body("subject").trim().notEmpty().withMessage("Please select an enquiry type."),
     body("message")
       .trim()
@@ -30,21 +33,19 @@ router.post(
   createEnquiry
 );
 
-router.get("/", protect, authorize("admin"), getEnquiries);
+router.get("/", getEnquiries);
 
 router.patch(
   "/:id/status",
-  protect,
-  authorize("admin"),
   [
     body("status")
-      .isIn(["New", "In Progress", "Resolved"])
+      .isIn(["New", "Contacted", "Closed", "In Progress", "Resolved"])
       .withMessage("Invalid enquiry status."),
     validateRequest,
   ],
   updateEnquiryStatus
 );
 
-router.delete("/:id", protect, authorize("admin"), deleteEnquiry);
+router.delete("/:id", deleteEnquiry);
 
 module.exports = router;

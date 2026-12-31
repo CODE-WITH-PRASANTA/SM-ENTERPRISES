@@ -20,6 +20,7 @@ const uploadRoutes = require("./routes/uploadRoutes");
 const userRoutes = require("./routes/userRoutes");
 const addressRoutes = require("./routes/addressRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const locationRoutes = require("./routes/locationRoutes");
 
 const app = express();
 
@@ -77,6 +78,7 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/addresses", addressRoutes);
 app.use("/api/payment", paymentRoutes);
+app.use("/api/locations", locationRoutes);
 
 // 404 & centralized error handlers
 app.use(notFound);

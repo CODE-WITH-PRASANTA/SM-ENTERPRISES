@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AreaChart,
   Area,
@@ -17,593 +18,461 @@ import {
   ShoppingCart,
   Layers,
   IndianRupee,
-  TrendingUp,
-  TrendingDown,
+  Users,
+  MapPinned,
+  MessageSquare,
+  AlertTriangle,
   ArrowUpRight,
-  CalendarDays,
   LayoutDashboard,
   Clock3,
   CheckCircle2,
   Truck,
   XCircle,
-  Activity,
-  Boxes,
-  BarChart3,
+  RefreshCw,
 } from "lucide-react";
 
 import "./Dashboard.css";
 
-// =====================================================
-// DEMO DASHBOARD DATA
-// =====================================================
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5002";
+const STATS_API = `${API_BASE}/api/dashboard/stats`;
 
-const stats = [
-  {
-    title: "Total Products",
-    value: "1,248",
-    change: "+12.5%",
-    icon: Package,
-    color: "blue",
-  },
-  {
-    title: "Total Categories",
-    value: "24",
-    change: "+8.2%",
-    icon: Layers,
-    color: "sky",
-  },
-  {
-    title: "Total Orders",
-    value: "856",
-    change: "+18.4%",
-    icon: ShoppingCart,
-    color: "purple",
-  },
-  {
-    title: "Total Revenue",
-    value: "₹2,45,800",
-    change: "+15.6%",
-    icon: IndianRupee,
-    color: "green",
-  },
-];
+const formatINR = (amount) =>
+  `₹${Number(amount || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
-const monthlySales = [
-  { name: "Jan", sales: 18000, orders: 32 },
-  { name: "Feb", sales: 25000, orders: 45 },
-  { name: "Mar", sales: 21000, orders: 38 },
-  { name: "Apr", sales: 32000, orders: 58 },
-  { name: "May", sales: 28000, orders: 49 },
-  { name: "Jun", sales: 39000, orders: 67 },
-  { name: "Jul", sales: 35000, orders: 61 },
-  { name: "Aug", sales: 48000, orders: 82 },
-  { name: "Sep", sales: 42000, orders: 74 },
-  { name: "Oct", sales: 55000, orders: 95 },
-  { name: "Nov", sales: 49000, orders: 86 },
-  { name: "Dec", sales: 62000, orders: 108 },
-];
-
-const weeklySales = [
-  { name: "Mon", sales: 4500, orders: 8 },
-  { name: "Tue", sales: 6200, orders: 12 },
-  { name: "Wed", sales: 5100, orders: 10 },
-  { name: "Thu", sales: 7800, orders: 15 },
-  { name: "Fri", sales: 6900, orders: 13 },
-  { name: "Sat", sales: 9200, orders: 18 },
-  { name: "Sun", sales: 8400, orders: 16 },
-];
-
-const yearlySales = [
-  { name: "2022", sales: 120000, orders: 420 },
-  { name: "2023", sales: 165000, orders: 530 },
-  { name: "2024", sales: 198000, orders: 640 },
-  { name: "2025", sales: 220000, orders: 740 },
-  { name: "2026", sales: 245800, orders: 856 },
-];
-
-const orderStatus = [
-  {
-    name: "Delivered",
-    value: 485,
-    color: "#1765c1",
-    icon: CheckCircle2,
-  },
-  {
-    name: "Processing",
-    value: 192,
-    color: "#38bdf8",
-    icon: Clock3,
-  },
-  {
-    name: "Shipped",
-    value: 125,
-    color: "#8b5cf6",
-    icon: Truck,
-  },
-  {
-    name: "Cancelled",
-    value: 54,
-    color: "#f87171",
-    icon: XCircle,
-  },
-];
-
-const recentOrders = [
-  {
-    id: "SM-1001",
-    customer: "Rahul Kumar",
-    product: "Water Purifier",
-    amount: 8499,
-    status: "Delivered",
-  },
-  {
-    id: "SM-1002",
-    customer: "Priya Sharma",
-    product: "Water Pump",
-    amount: 3250,
-    status: "Processing",
-  },
-  {
-    id: "SM-1003",
-    customer: "Amit Das",
-    product: "RO Filter",
-    amount: 1499,
-    status: "Shipped",
-  },
-  {
-    id: "SM-1004",
-    customer: "Sneha Patel",
-    product: "Water Purifier",
-    amount: 9999,
-    status: "Delivered",
-  },
-  {
-    id: "SM-1005",
-    customer: "Rakesh Sahu",
-    product: "Water Motor",
-    amount: 4500,
-    status: "Cancelled",
-  },
-];
-
-const topProducts = [
-  {
-    name: "Water Purifier",
-    category: "Purifiers",
-    sold: 245,
-    percent: 88,
-  },
-  {
-    name: "Water Pump",
-    category: "Pumps",
-    sold: 186,
-    percent: 72,
-  },
-  {
-    name: "RO Filter",
-    category: "Filters",
-    sold: 152,
-    percent: 58,
-  },
-  {
-    name: "Water Motor",
-    category: "Motors",
-    sold: 98,
-    percent: 42,
-  },
-];
-
-const formatMoney = (value) =>
-  `₹${Number(value).toLocaleString("en-IN")}`;
-
-// =====================================================
-// CUSTOM CHART TOOLTIP
-// =====================================================
-
-const SalesTooltip = ({ active, payload, label }) => {
-  if (!active || !payload?.length) return null;
-
-  return (
-    <div className="sm-chart-tooltip">
-      <strong>{label}</strong>
-      <p>Sales: {formatMoney(payload[0].value)}</p>
-    </div>
-  );
+const formatDate = (value) => {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
 };
 
-// =====================================================
-// DASHBOARD COMPONENT
-// =====================================================
+const EMPTY_DATA = {
+  totalProducts: 0,
+  lowStockProducts: 0,
+  totalCategories: 0,
+  totalOrders: 0,
+  totalUsers: 0,
+  totalServiceAreas: 0,
+  totalEnquiries: 0,
+  newEnquiries: 0,
+  totalRevenue: 0,
+  grossOrderValue: 0,
+  orderStatus: { Pending: 0, Processing: 0, Shipped: 0, Delivered: 0, Cancelled: 0 },
+  paymentStatus: { Paid: 0, Pending: 0, Failed: 0, Unpaid: 0 },
+  monthlySales: [],
+  recentOrders: [],
+  recentEnquiries: [],
+  lowStockList: [],
+};
 
 const Dashboard = () => {
-  const [period, setPeriod] = useState("Monthly");
+  const [data, setData] = useState(EMPTY_DATA);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [metric, setMetric] = useState("sales"); // "sales" | "orders"
 
-  const chartData =
-    period === "Weekly"
-      ? weeklySales
-      : period === "Yearly"
-      ? yearlySales
-      : monthlySales;
+  const fetchStats = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const res = await fetch(STATS_API);
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || "Failed to load dashboard data.");
+      }
+      setData({ ...EMPTY_DATA, ...json.data });
+    } catch (err) {
+      setError(err.message || "Unable to connect to backend server.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  const totalOrders = orderStatus.reduce(
-    (total, item) => total + item.value,
-    0
-  );
+  useEffect(() => {
+    fetchStats();
+  }, []);
+
+  const primaryCards = [
+    {
+      title: "Paid Revenue",
+      value: formatINR(data.totalRevenue),
+      sub: `Gross: ${formatINR(data.grossOrderValue)}`,
+      icon: IndianRupee,
+      color: "green",
+      to: "/admin/orders",
+    },
+    {
+      title: "Total Orders",
+      value: data.totalOrders.toLocaleString("en-IN"),
+      sub: `${data.paymentStatus.Paid} paid • ${data.paymentStatus.Pending + data.paymentStatus.Failed} pending`,
+      icon: ShoppingCart,
+      color: "purple",
+      to: "/admin/orders",
+    },
+    {
+      title: "Total Products",
+      value: data.totalProducts.toLocaleString("en-IN"),
+      sub: `${data.lowStockProducts} low stock`,
+      icon: Package,
+      color: "blue",
+      to: "/admin/manage-products",
+    },
+    {
+      title: "Total Categories",
+      value: data.totalCategories.toLocaleString("en-IN"),
+      sub: "Active catalog groups",
+      icon: Layers,
+      color: "sky",
+      to: "/admin/categories",
+    },
+  ];
+
+  const secondaryCards = [
+    {
+      title: "Registered Users",
+      value: data.totalUsers,
+      icon: Users,
+      to: "/admin/users",
+    },
+    {
+      title: "Service Areas",
+      value: data.totalServiceAreas,
+      icon: MapPinned,
+      to: "/admin/service-area/manage",
+    },
+    {
+      title: "New Enquiries",
+      value: data.newEnquiries,
+      sub: `${data.totalEnquiries} total`,
+      icon: MessageSquare,
+      to: "/admin/contact-information",
+    },
+    {
+      title: "Low Stock Alerts",
+      value: data.lowStockProducts,
+      sub: "Qty ≤ 5",
+      icon: AlertTriangle,
+      to: "/admin/manage-products",
+      warn: data.lowStockProducts > 0,
+    },
+  ];
+
+  const orderStatusData = [
+    { name: "Delivered", value: data.orderStatus.Delivered, color: "#16a34a", icon: CheckCircle2 },
+    { name: "Processing", value: data.orderStatus.Processing, color: "#0ea5e9", icon: Clock3 },
+    { name: "Shipped", value: data.orderStatus.Shipped, color: "#6366f1", icon: Truck },
+    { name: "Pending", value: data.orderStatus.Pending, color: "#f59e0b", icon: Clock3 },
+    { name: "Cancelled", value: data.orderStatus.Cancelled, color: "#ef4444", icon: XCircle },
+  ];
+
+  const pieData = orderStatusData.filter((s) => s.value > 0);
+  const chartData = data.monthlySales || [];
 
   return (
-    <div className="sm-dashboard">
-
-      {/* ================= HEADER ================= */}
-
-      <div className="sm-dash-header">
-        <div className="sm-dash-heading">
-          <div className="sm-heading-icon">
-            <LayoutDashboard size={27} />
-          </div>
-
+    <div className="dash-page">
+      {/* HEADER */}
+      <header className="dash-live-head">
+        <div className="dash-live-title">
+          <span className="dash-live-icon">
+            <LayoutDashboard size={22} />
+          </span>
           <div>
             <h1>Dashboard</h1>
-            <p>
-              Welcome to SM Enterprises Admin Panel
-            </p>
+            <p>Live overview of SM Enterprises store, orders, users, and enquiries.</p>
           </div>
         </div>
 
-        <div className="sm-header-badge">
-          <Activity size={16} />
-          <span>Overview</span>
+        <button
+          type="button"
+          className="dash-refresh-btn"
+          onClick={fetchStats}
+          disabled={loading}
+        >
+          <RefreshCw size={15} className={loading ? "dash-spin" : ""} />
+          <span>{loading ? "Refreshing..." : "Refresh"}</span>
+        </button>
+      </header>
+
+      {error && (
+        <div className="dash-error" role="alert">
+          <AlertTriangle size={16} />
+          <span>{error}</span>
         </div>
-      </div>
+      )}
 
-      {/* ================= STAT CARDS ================= */}
-
-      <div className="sm-stat-grid">
-        {stats.map((item, index) => {
-          const Icon = item.icon;
-
+      {/* PRIMARY KPI CARDS */}
+      <section className="dash-kpi-grid">
+        {primaryCards.map((card) => {
+          const Icon = card.icon;
           return (
-            <div
-              className={`sm-stat-card sm-${item.color}`}
-              key={item.title}
-              style={{
-                animationDelay: `${index * 80}ms`,
-              }}
-            >
-              <div className="sm-stat-top">
-                <div className="sm-stat-icon">
-                  <Icon size={25} strokeWidth={1.8} />
-                </div>
-
-                <ArrowUpRight
-                  size={19}
-                  className="sm-stat-arrow"
-                />
-              </div>
-
-              <div className="sm-stat-content">
-                <p className="sm-stat-label">
-                  {item.title}
-                </p>
-
-                <h2>{item.value}</h2>
-              </div>
-
-              <div className="sm-stat-footer">
-                <span className="sm-growth">
-                  <TrendingUp size={14} />
-                  {item.change}
+            <Link to={card.to} key={card.title} className={`dash-kpi is-${card.color}`}>
+              <div className="dash-kpi-top">
+                <span className="dash-kpi-icon">
+                  <Icon size={20} />
                 </span>
-
-                <span className="sm-comparison">
-                  vs last period
-                </span>
+                <ArrowUpRight size={16} className="dash-kpi-arrow" />
               </div>
-            </div>
+              <small>{card.title}</small>
+              <strong>{loading ? "—" : card.value}</strong>
+              <span className="dash-kpi-sub">{card.sub}</span>
+            </Link>
           );
         })}
-      </div>
+      </section>
 
-      {/* ================= CHART SECTION ================= */}
+      {/* SECONDARY MINI METRICS */}
+      <section className="dash-mini-grid">
+        {secondaryCards.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              to={item.to}
+              key={item.title}
+              className={`dash-mini-card ${item.warn ? "is-warn" : ""}`}
+            >
+              <span className="dash-mini-icon">
+                <Icon size={18} />
+              </span>
+              <div>
+                <small>{item.title}</small>
+                <strong>{loading ? "—" : item.value}</strong>
+                {item.sub && <em>{item.sub}</em>}
+              </div>
+            </Link>
+          );
+        })}
+      </section>
 
-      <div className="sm-chart-grid">
-
-        {/* SALES CHART */}
-
-        <div className="sm-panel sm-sales-panel">
-          <div className="sm-panel-header">
+      {/* CHARTS ROW */}
+      <section className="dash-charts-grid">
+        <div className="dash-panel">
+          <div className="dash-panel-head">
             <div>
-              <h3>Sales Overview</h3>
-              <p>Track your sales performance</p>
+              <h2>Monthly Performance ({new Date().getFullYear()})</h2>
+              <p>Live order revenue and volume from MongoDB</p>
             </div>
-
-            <div className="sm-period-select">
-              <CalendarDays size={16} />
-
-              <select
-                value={period}
-                onChange={(e) =>
-                  setPeriod(e.target.value)
-                }
-                aria-label="Sales chart period"
+            <div className="dash-metric-tabs">
+              <button
+                type="button"
+                className={metric === "sales" ? "is-active" : ""}
+                onClick={() => setMetric("sales")}
               >
-                <option value="Weekly">Weekly</option>
-                <option value="Monthly">Monthly</option>
-                <option value="Yearly">Yearly</option>
-              </select>
+                Revenue
+              </button>
+              <button
+                type="button"
+                className={metric === "orders" ? "is-active" : ""}
+                onClick={() => setMetric("orders")}
+              >
+                Orders
+              </button>
             </div>
           </div>
 
-          <div className="sm-sales-chart">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
-              <AreaChart
-                data={chartData}
-                margin={{
-                  top: 15,
-                  right: 10,
-                  left: 0,
-                  bottom: 5,
-                }}
-              >
+          <div className="dash-chart-box">
+            <ResponsiveContainer width="100%" height={270}>
+              <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                 <defs>
-                  <linearGradient
-                    id="smSalesGradient"
-                    x1="0"
-                    y1="0"
-                    x2="0"
-                    y2="1"
-                  >
-                    <stop
-                      offset="0%"
-                      stopColor="#2584e8"
-                      stopOpacity={0.4}
-                    />
-
-                    <stop
-                      offset="100%"
-                      stopColor="#38bdf8"
-                      stopOpacity={0.02}
-                    />
+                  <linearGradient id="dashBlueFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-
-                <CartesianGrid
-                  strokeDasharray="4 5"
-                  vertical={false}
-                  stroke="#dce6f1"
-                />
-
-                <XAxis
-                  dataKey="name"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{
-                    fill: "#64748b",
-                    fontSize: 12,
-                  }}
-                  tickMargin={12}
-                />
-
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2ecf7" />
+                <XAxis dataKey="name" tick={{ fill: "#64748b", fontSize: 12 }} axisLine={false} tickLine={false} />
                 <YAxis
+                  tick={{ fill: "#64748b", fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
-                  width={55}
-                  tick={{
-                    fill: "#64748b",
-                    fontSize: 11,
-                  }}
-                  tickFormatter={(value) =>
-                    `₹${value / 1000}k`
-                  }
+                  tickFormatter={(v) => (metric === "sales" ? `₹${v}` : v)}
                 />
-
                 <Tooltip
-                  content={<SalesTooltip />}
+                  formatter={(val) =>
+                    metric === "sales" ? [formatINR(val), "Revenue"] : [val, "Orders"]
+                  }
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid #dbe9f7",
+                    boxShadow: "0 10px 24px rgba(6,26,61,0.12)",
+                  }}
                 />
-
                 <Area
                   type="monotone"
-                  dataKey="sales"
-                  stroke="#1264bd"
-                  strokeWidth={3}
-                  fill="url(#smSalesGradient)"
-                  animationDuration={1000}
-                  activeDot={{
-                    r: 6,
-                    stroke: "#ffffff",
-                    strokeWidth: 3,
-                    fill: "#1264bd",
-                  }}
+                  dataKey={metric}
+                  stroke="#0b4fa8"
+                  strokeWidth={2.5}
+                  fill="url(#dashBlueFill)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* ORDER STATUS CHART */}
-
-        <div className="sm-panel sm-status-panel">
-          <div className="sm-panel-header">
+        <div className="dash-panel">
+          <div className="dash-panel-head">
             <div>
-              <h3>Order Status</h3>
-              <p>Orders distribution</p>
+              <h2>Order Status</h2>
+              <p>{data.totalOrders} total orders</p>
             </div>
-
-            <div className="sm-panel-icon">
-              <BarChart3 size={20} />
-            </div>
+            <Link to="/admin/orders" className="dash-panel-link">
+              View all
+            </Link>
           </div>
 
-          <div className="sm-donut-wrap">
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
-              <PieChart>
-                <Pie
-                  data={orderStatus}
-                  dataKey="value"
-                  nameKey="name"
-                  innerRadius="67%"
-                  outerRadius="91%"
-                  paddingAngle={4}
-                  cornerRadius={5}
-                  stroke="none"
-                  animationDuration={1100}
-                >
-                  {orderStatus.map((item) => (
-                    <Cell
-                      key={item.name}
-                      fill={item.color}
-                    />
-                  ))}
-                </Pie>
-
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-
-            <div className="sm-donut-center">
-              <strong>{totalOrders}</strong>
-              <span>Total Orders</span>
-            </div>
+          <div className="dash-pie-wrap">
+            {pieData.length === 0 ? (
+              <div className="dash-empty">No orders yet.</div>
+            ) : (
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie
+                    data={pieData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={56}
+                    outerRadius={82}
+                    paddingAngle={3}
+                  >
+                    {pieData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            )}
           </div>
 
-          <div className="sm-status-list">
-            {orderStatus.map((item) => (
-              <div
-                className="sm-status-row"
-                key={item.name}
-              >
-                <div className="sm-status-name">
-                  <span
-                    className="sm-status-dot"
-                    style={{
-                      backgroundColor: item.color,
-                    }}
-                  />
-
-                  {item.name}
-                </div>
-
-                <strong>{item.value}</strong>
+          <div className="dash-status-list">
+            {orderStatusData.map((s) => (
+              <div key={s.name} className="dash-status-row">
+                <span className="dash-dot" style={{ background: s.color }} />
+                <span className="dash-status-name">{s.name}</span>
+                <strong>{s.value}</strong>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* ================= RECENT ORDERS ================= */}
-
-      <div className="sm-panel sm-orders-panel">
-        <div className="sm-panel-header">
-          <div>
-            <h3>Recent Orders</h3>
-            <p>Latest customer order activity</p>
-          </div>
-
-          <div className="sm-panel-icon">
-            <ShoppingCart size={20} />
-          </div>
-        </div>
-
-        <div className="sm-table-scroll">
-          <table className="sm-orders-table">
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Product</th>
-                <th>Amount</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {recentOrders.map((order) => (
-                <tr key={order.id}>
-                  <td className="sm-order-id">
-                    #{order.id}
-                  </td>
-
-                  <td>
-                    <div className="sm-customer">
-                      <span className="sm-avatar">
-                        {order.customer.charAt(0)}
-                      </span>
-
-                      {order.customer}
-                    </div>
-                  </td>
-
-                  <td>{order.product}</td>
-
-                  <td className="sm-amount">
-                    {formatMoney(order.amount)}
-                  </td>
-
-                  <td>
-                    <span
-                      className={`sm-order-badge sm-badge-${order.status.toLowerCase()}`}
-                    >
-                      {order.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* ================= TOP PRODUCTS ================= */}
-
-      <div className="sm-panel sm-products-panel">
-        <div className="sm-panel-header">
-          <div>
-            <h3>Top Products</h3>
-            <p>Best performing products</p>
-          </div>
-
-          <div className="sm-panel-icon">
-            <Boxes size={20} />
-          </div>
-        </div>
-
-        <div className="sm-products-list">
-          {topProducts.map((product, index) => (
-            <div
-              className="sm-product-row"
-              key={product.name}
-            >
-              <div className="sm-product-rank">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-
-              <div className="sm-product-info">
-                <div className="sm-product-title">
-                  <strong>{product.name}</strong>
-                  <span>{product.sold} sold</span>
-                </div>
-
-                <p>{product.category}</p>
-
-                <div className="sm-progress-track">
-                  <div
-                    className="sm-progress-fill"
-                    style={{
-                      width: `${product.percent}%`,
-                    }}
-                  />
-                </div>
-              </div>
+      {/* BOTTOM TABLES ROW */}
+      <section className="dash-bottom-grid">
+        {/* RECENT ORDERS */}
+        <div className="dash-panel">
+          <div className="dash-panel-head">
+            <div>
+              <h2>Recent Orders</h2>
+              <p>Latest Razorpay &amp; store orders</p>
             </div>
-          ))}
-        </div>
-      </div>
+            <Link to="/admin/orders" className="dash-panel-link">
+              Manage Orders
+            </Link>
+          </div>
 
+          {data.recentOrders.length === 0 ? (
+            <div className="dash-empty">No orders placed yet.</div>
+          ) : (
+            <div className="dash-table-wrap">
+              <table className="dash-table">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.recentOrders.map((ord) => (
+                    <tr key={ord._id}>
+                      <td>
+                        <strong>{ord.orderId}</strong>
+                        <small>{ord.product}</small>
+                      </td>
+                      <td>{ord.customer}</td>
+                      <td className="dash-num">{formatINR(ord.totalAmount)}</td>
+                      <td>
+                        <span
+                          className={`dash-pill is-${String(
+                            ord.paymentStatus || "pending"
+                          ).toLowerCase()}`}
+                        >
+                          {ord.paymentStatus}
+                        </span>
+                      </td>
+                      <td className="dash-date">{formatDate(ord.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* RECENT ENQUIRIES + LOW STOCK */}
+        <div className="dash-side-stack">
+          <div className="dash-panel">
+            <div className="dash-panel-head">
+              <div>
+                <h2>Recent Enquiries</h2>
+                <p>{data.newEnquiries} new awaiting reply</p>
+              </div>
+              <Link to="/admin/contact-information" className="dash-panel-link">
+                View all
+              </Link>
+            </div>
+
+            {data.recentEnquiries.length === 0 ? (
+              <div className="dash-empty">No enquiries yet.</div>
+            ) : (
+              <div className="dash-feed">
+                {data.recentEnquiries.map((enq) => (
+                  <div className="dash-feed-item" key={enq._id}>
+                    <div>
+                      <strong>{enq.name}</strong>
+                      <small>{enq.subject}</small>
+                    </div>
+                    <span className={`dash-pill is-${String(enq.status).toLowerCase()}`}>
+                      {enq.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="dash-panel">
+            <div className="dash-panel-head">
+              <div>
+                <h2>Low Stock Products</h2>
+                <p>Items with 5 or fewer units left</p>
+              </div>
+              <Link to="/admin/manage-products" className="dash-panel-link">
+                Inventory
+              </Link>
+            </div>
+
+            {data.lowStockList.length === 0 ? (
+              <div className="dash-empty">All products are well stocked.</div>
+            ) : (
+              <div className="dash-feed">
+                {data.lowStockList.map((prod) => (
+                  <div className="dash-feed-item" key={prod._id}>
+                    <div>
+                      <strong>{prod.title}</strong>
+                      <small>{prod.category}</small>
+                    </div>
+                    <span className="dash-pill is-failed">{prod.quantity} left</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
